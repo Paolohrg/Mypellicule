@@ -62,8 +62,8 @@ body.in-chat .top,body.in-chat .bottom{display:none}
 .btn svg.i{width:18px;height:18px}
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
-.btn.primary{background:linear-gradient(120deg,var(--accent),var(--accent2),var(--accent));background-size:200% 200%;animation:gradmove 6s ease-in-out infinite}
-@keyframes gradmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.btn.primary{background:radial-gradient(45% 140% at 30% 50%,rgba(255,150,70,.85),transparent 70%),radial-gradient(45% 140% at 70% 50%,rgba(120,90,255,.9),transparent 70%),linear-gradient(110deg,#7b5cff,#c35fd6,#ff8a4c,#c35fd6,#7b5cff);background-size:220% 100%,180% 100%,300% 100%;animation:waves 4s ease-in-out infinite alternate}
+@keyframes waves{0%{background-position:0% 50%,100% 50%,0% 50%}50%{background-position:70% 50%,20% 50%,50% 50%}100%{background-position:100% 50%,0% 50%,100% 50%}}
 @media (prefers-reduced-motion:reduce){.btn.primary{animation:none}}
 .btn.small{height:36px;padding:0 14px;font-size:13px;border-radius:11px}
 .btn.block{width:100%}
