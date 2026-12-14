@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pellicule</title>
+<meta name="theme-color" content="#0b0b10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Thème appliqué tout de suite (évite le flash)
+  (function(){
+    var p = 'dark'; try { p = localStorage.getItem('theme') || 'dark'; } catch(e){}
+    var t = p === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : p;
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+:root{--r:16px;--danger:#f0506e;--font:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--serif:'Fraunces',Georgia,serif;--grad:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%)}
+[data-theme=dark]{--bg:#0b0b10;--bg2:#111118;--surface:#16161f;--surface2:#1f1f2b;--border:#282836;--text:#f2f1f8;--muted:#8f8da4;--accent:#8b7bff;--accent2:#e27bd0;--accent-ink:#ffffff;--soft:rgba(139,123,255,.14);--star:#ffc548;--star-empty:#33334a;--like:#ff6b9a;--glass:rgba(17,17,24,.72);--shadow:0 20px 60px rgba(0,0,0,.6);color-scheme:dark}
+[data-theme=light]{--bg:#f6f5fb;--bg2:#ffffff;--surface:#ffffff;--surface2:#efedf7;--border:#e5e2f0;--text:#17161f;--muted:#6e6b82;--accent:#6c5ce7;--accent2:#d65db1;--accent-ink:#ffffff;--soft:rgba(108,92,231,.1);--star:#f2a900;--star-empty:#dcd9e8;--like:#ec407a;--glass:rgba(255,255,255,.78);--shadow:0 20px 60px rgba(40,30,90,.14);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{color:var(--text);font:15px/1.45 var(--font);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+img{display:block}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Haut + navigation flottante ---------- */
+.top{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--border)}
+.top-in{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.logo{display:inline-flex;align-items:center;gap:9px;font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.logo-mark{width:28px;height:28px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 45%,transparent)}
+.logo-mark svg{width:16px;height:16px;fill:#fff}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--text);flex:none;transition:background .15s}
+@media(hover:hover){.icon-btn:hover{background:var(--surface2)}}
+.glass-btn{background:rgba(0,0,0,.38);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+main{max-width:720px;margin:0 auto;padding:18px 16px calc(116px + env(safe-area-inset-bottom))}
+.bottom{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));display:flex;gap:4px;padding:6px;border-radius:24px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--border);box-shadow:var(--shadow)}
+.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;font-size:11px;font-weight:600;color:var(--muted);border-radius:18px;position:relative;transition:color .2s,background .2s}
+.bottom a.on{color:var(--text);background:var(--soft)}
+.bottom a.on svg{color:var(--accent)}
+.nbadge{position:absolute;top:3px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--grad);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+body.in-chat .top,body.in-chat .bottom{display:none}
+
+/* ---------- Textes ---------- */
+.h1{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:30px 0 12px}
+.sec:first-child .h2{margin-top:2px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.page-head .left{display:flex;align-items:center;gap:4px;margin-left:-8px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Boutons + champs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 18px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);font-weight:600;font-size:14px;transition:transform .12s,opacity .2s,box-shadow .2s;white-space:nowrap}
+.btn svg.i{width:18px;height:18px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.small{height:36px;padding:0 14px;font-size:13px;border-radius:11px}
+.btn.block{width:100%}
+.btn.danger{color:#fff;background:var(--danger);border-color:var(--danger)}
+.btn.ghost{background:none;border-color:transparent}
+.btn.ghost.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;pointer-events:none}
+.fld{display:block;margin-bottom:12px}
+.fld>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.input,textarea{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:13px;padding:12px 14px;font-size:16px;outline:0;resize:vertical;transition:border-color .15s,box-shadow .15s}
+.input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin:2px 0 10px}
+.search{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;color:var(--muted);transition:border-color .15s,box-shadow .15s}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font-size:16px}
+.search input::-webkit-search-cancel-button{display:none}
+.seg{display:flex;background:var(--surface2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;height:38px;border-radius:11px;font-weight:600;font-size:14px;color:var(--muted);transition:.2s}
+.seg button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* ---------- Affiches ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+.pcard{display:flex;flex-direction:column;text-align:left;position:relative;min-width:0}
+.poster{display:block;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--surface2);position:relative;box-shadow:0 0 0 1px var(--border),0 8px 22px rgba(0,0,0,.25);transition:transform .2s,box-shadow .2s}
+.poster img{width:100%;height:100%;object-fit:cover}
+.noposter{width:100%;height:100%;display:grid;place-items:center;padding:8px;text-align:center;font-size:12px;color:var(--muted);font-weight:500}
+@media(hover:hover){.pcard:hover .poster,.act-poster:hover .poster{transform:translateY(-3px);box-shadow:0 0 0 2px var(--accent),0 12px 28px rgba(0,0,0,.3)}}
+.pcard:active .poster{transform:scale(.97)}
+.pcard-t{font-size:13px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-y{font-size:12px;color:var(--muted)}
+.pcard .stars{margin-top:3px;font-size:12px}
+.badge-note{position:absolute;top:6px;right:6px;background:rgba(10,10,16,.7);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.skel{background:linear-gradient(90deg,var(--surface) 0,var(--surface2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* ---------- Carrousel "À l'affiche" ---------- */
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hero{flex:0 0 86%;max-width:440px;aspect-ratio:16/10;border-radius:22px;overflow:hidden;position:relative;scroll-snap-align:start;text-align:left;background:var(--surface2);box-shadow:0 0 0 1px var(--border)}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.hero-bg.blur{filter:blur(18px) saturate(1.3);transform:scale(1.3)}
+@media(hover:hover){.hero:hover .hero-bg:not(.blur){transform:scale(1.04)}}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.85) 100%)}
+.hero-info{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:flex-end;gap:12px;color:#fff}
+.hero-info .poster{width:62px;flex:none;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.hero-kicker{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);margin-bottom:6px}
+.hero-title{display:block;font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.hero-sub{display:block;font-size:13px;opacity:.8;margin-top:3px}
+.hero.skel{box-shadow:none}
+
+/* ---------- Étoiles ---------- */
+.stars{display:inline-flex;gap:1px;font-size:14px;vertical-align:middle;line-height:0}
+.st{position:relative;display:inline-block;width:1em;height:1em}
+.st svg{width:1em;height:1em;display:block;fill:var(--star-empty)}
+.st-fill{position:absolute;top:0;left:0;bottom:0;overflow:hidden}
+.st-fill svg{fill:var(--star)}
+.n10{font-size:12px;font-weight:700;color:var(--star);margin-left:6px;vertical-align:middle}
+.stars.lg{font-size:42px;gap:4px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stars.lg .st{transition:transform .12s}
+.stars.lg .st:active{transform:scale(.86)}
+.stars.lg .st-fill svg{filter:drop-shadow(0 2px 8px color-mix(in srgb,var(--star) 45%,transparent))}
+
+/* ---------- Fil d'actu ---------- */
+.act{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:14px;margin-bottom:12px}
+.act-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.act-user{display:flex;align-items:center;gap:9px;font-size:14px;min-width:0}
+.act-user .verb{color:var(--muted);font-weight:400}
+.act-main{display:flex;gap:14px;align-items:flex-start}
+.act-poster{flex:0 0 78px;display:block}
+.act-info{min-width:0;flex:1;padding-top:2px}
+.act-title{font-family:var(--serif);font-weight:700;font-size:18px;text-align:left;line-height:1.2;letter-spacing:-.01em}
+.act-title .muted{font-family:var(--font);font-weight:500;font-size:14px}
+.act-rate{display:flex;align-items:center;gap:8px;margin:7px 0 2px}
+.liked{display:inline-flex}
+.liked svg{width:16px;height:16px;fill:var(--like);stroke:var(--like)}
+.review{font-size:14px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;padding-left:10px;border-left:2px solid var(--soft);color:color-mix(in srgb,var(--text) 88%,var(--muted))}
+
+/* ---------- Avatars ---------- */
+.av{--s:38px;width:var(--s);height:var(--s);border-radius:50%;display:inline-grid;place-items:center;flex:none;background:var(--c);color:#14141a;font-weight:700;font-size:calc(var(--s)*.42);line-height:1;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{--s:28px}.av.lg{--s:48px}.av.xl{--s:96px}
+
+/* ---------- États vides / chargement / toast ---------- */
+.empty{text-align:center;padding:34px 20px;background:var(--surface);border:1px dashed var(--border);border-radius:20px}
+.empty-ic{width:52px;height:52px;border-radius:16px;margin:0 auto 12px;display:grid;place-items:center;background:var(--soft);color:var(--accent)}
+.empty b{display:block;font-size:16px;margin-bottom:4px}
+.empty p{color:var(--muted);font-size:14px}
+.empty .btn{margin-top:16px}
+.loader{width:26px;height:26px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Fiche film (bottom sheet) ---------- */
+.backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--border);border-bottom:0;border-radius:26px 26px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom));position:relative;animation:up .3s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+@media(min-width:700px){.backdrop{align-items:center}.sheet{border-radius:26px;border-bottom:1px solid var(--border)}}
+.grip{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.45);z-index:3}
+.sheet-x{position:absolute;top:12px;right:12px;z-index:3;width:36px;height:36px;border-radius:50%}
+.sheet-x svg{width:18px;height:18px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.cover{position:relative;height:190px;margin:-14px -18px 0;overflow:hidden;background:var(--surface2)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover img.blur{filter:blur(22px) saturate(1.3);transform:scale(1.4)}
+.cover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,transparent 40%,var(--bg2) 100%)}
+.cover.plain{background:var(--grad);opacity:.5}
+.film-head{display:flex;gap:16px;align-items:flex-end;margin:-86px 0 20px;position:relative;z-index:2}
+.film-head .poster{width:104px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.45)}
+.film-head h3{font-family:var(--serif);font-size:24px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.chip{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--soft);color:var(--accent)}
+.rate-box{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 10px 14px 16px}
+.like-btn{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:transform .15s,background .2s}
+.like-btn svg{width:28px;height:28px}
+.like-btn.on{color:var(--like);background:color-mix(in srgb,var(--like) 14%,transparent)}
+.like-btn.on svg{fill:var(--like)}
+.like-btn.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.note-txt{font-size:13px;margin:8px 4px 14px}
+.note-txt b{color:var(--text);font-size:15px}
+.row-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.row-btns .primary{flex:1}
+.h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:28px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.avg{display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:20px}
+.avg svg{width:13px;height:13px;fill:var(--star)}
+.other{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--border)}
+.other:first-child{border-top:0}
+.other .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- Messages ---------- */
+.conv{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;margin:0 -12px;transition:background .15s}
+@media(hover:hover){.conv:hover{background:var(--surface)}}
+.conv .mid{flex:1;min-width:0}
+.conv .last{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv.unread .last{color:var(--text);font-weight:600}
+.conv .time{font-size:12px;color:var(--muted);flex:none}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--grad);flex:none}
+.chat{position:fixed;inset:0;display:flex;flex-direction:column;max-width:720px;margin:0 auto;background:var(--bg)}
+.chat-head{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--border);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.chat-user{display:flex;align-items:center;gap:10px;min-width:0}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
+.bub{max-width:78%;padding:9px 14px;border-radius:20px;background:var(--surface2);align-self:flex-start;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.bub.me{align-self:flex-end;background:var(--grad);color:#fff;background-attachment:fixed}
+.tstamp{font-size:11px;color:var(--muted);margin:8px 6px 0;align-self:flex-start}
+.tstamp.me{align-self:flex-end}
+.day{align-self:center;font-size:12px;color:var(--muted);margin:14px 0 4px;font-weight:600;padding:3px 10px;border-radius:10px;background:var(--surface)}
+.chat-empty{margin:auto;text-align:center;color:var(--muted)}
+.composer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--bg)}
+.composer input{flex:1;min-width:0;height:46px;border-radius:23px;padding:0 18px;background:var(--surface);border:1px solid var(--border);outline:0;font-size:16px;transition:border-color .15s}
+.composer input:focus{border-color:var(--accent)}
+.send{width:46px;height:46px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none;transition:opacity .15s,transform .12s}
+.send:active{transform:scale(.92)}
+.send:disabled{opacity:.35}
+
+/* ---------- Profil / amis ---------- */
+.pcover{position:relative;height:170px;margin:-18px -16px 0;overflow:hidden;background:var(--surface2)}
+.pcover img{width:100%;height:100%;object-fit:cover}
+.pcover img.blur{filter:blur(22px) saturate(1.3);transform:scale(1.4)}
+.pcover.plain{background:var(--grad);opacity:.55}
+.pcover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,var(--bg) 100%)}
+.pcover .back{position:absolute;top:12px;left:12px;z-index:2}
+.prof{text-align:center;position:relative;z-index:2;margin-top:-56px}
+.prof .av.xl{box-shadow:0 0 0 4px var(--bg),0 0 0 6px color-mix(in srgb,var(--accent) 55%,transparent)}
+.prof .h1{margin-top:14px}
+.bio{color:var(--muted);margin:6px auto 0;max-width:420px;white-space:pre-wrap;word-break:break-word}
+.stats{display:flex;justify-content:center;gap:8px;margin:18px 0}
+.stats div{min-width:92px;padding:10px 8px;border-radius:16px;background:var(--surface);border:1px solid var(--border)}
+.stats b{display:block;font-size:20px;font-weight:700}
+.stats span{font-size:12px;color:var(--muted)}
+.prof-btns{display:flex;gap:10px;justify-content:center}
+.urow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.urow:last-child{border-bottom:0}
+.urow .mid{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.urow .mid>div{min-width:0}
+
+/* ---------- Compte ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:14px}
+.card h3{font-size:15px;margin-bottom:14px}
+.me-card{display:flex;align-items:center;gap:14px}
+.me-card .mid{flex:1;min-width:0}
+.pp-edit{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.pp-edit .av{--s:72px}
+.pp-btns{display:flex;flex-wrap:wrap;gap:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0 14px;font-size:14px}
+details summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary svg{transition:transform .2s;color:var(--muted)}
+details[open] summary svg{transform:rotate(90deg)}
+details .inner{padding-top:14px}
+.danger-zone summary{color:var(--danger)}
+.tmdb{font-size:12px;text-align:center;margin-top:22px;line-height:1.5}
+
+/* ---------- Connexion ---------- */
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px 20px;position:relative;overflow:hidden}
+.auth-bg{position:fixed;inset:-20%;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;transform:rotate(-10deg);opacity:0;transition:opacity 1.2s}
+.auth-bg.on{opacity:.5}
+.auth-bg img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px}
+.auth-fade{position:fixed;inset:0;background:radial-gradient(ellipse 90% 70% at 50% 45%,color-mix(in srgb,var(--bg) 70%,transparent) 0%,var(--bg) 75%),linear-gradient(180deg,transparent,var(--bg))}
+.auth-glow{position:fixed;width:520px;height:520px;left:50%;top:-260px;transform:translateX(-50%);background:var(--grad);filter:blur(120px);opacity:.35;border-radius:50%}
+.auth>*:not(.auth-bg):not(.auth-fade):not(.auth-glow){position:relative;z-index:2}
+.auth-brand{text-align:center;margin-bottom:26px}
+.auth-brand .logo{font-size:44px;gap:14px}
+.auth-brand .logo-mark{width:50px;height:50px;border-radius:15px}
+.auth-brand .logo-mark svg{width:26px;height:26px}
+.auth-brand p{margin-top:8px}
+.auth-card{width:100%;max-width:400px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--border);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.auth-card .seg{margin-bottom:18px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ---------- Résumé + liste à voir ---------- */
+.synopsis{font-size:14px;line-height:1.55;color:color-mix(in srgb,var(--text) 82%,var(--muted));margin:-4px 0 14px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.synopsis.open{-webkit-line-clamp:unset;display:block}
+.synopsis.none{color:var(--muted);font-style:italic;cursor:default}
+.wl-row{display:flex;gap:8px;margin-bottom:14px}
+.wl-row .btn{flex:1;min-width:0;padding:0 10px}
+.btn.on-soft{background:var(--soft);color:var(--accent);border-color:transparent}
+.added-by{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:-6px 0 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 18px;padding:0 16px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:600;white-space:nowrap;flex:none;transition:.2s}
+.chip-btn.has-av{padding-left:5px}
+.chip-btn .n{opacity:.65;font-weight:500}
+.chip-btn.on{background:var(--grad);color:#fff;border-color:transparent}
+.av.xs{--s:22px}
+.who-tag{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-bottom:6px;min-width:0}
+.who-tag .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{font-size:13px;color:var(--muted);font-weight:600}
+.add-link{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:12px 14px;border-radius:14px;border:1px dashed var(--border);color:var(--muted);font-size:14px;font-weight:600;text-align:left;transition:.15s}
+.add-link svg{color:var(--accent);width:20px;height:20px}
+@media(hover:hover){.add-link:hover{border-color:var(--accent);color:var(--text)}}
+.badge-custom{position:absolute;top:6px;left:6px;background:rgba(10,10,16,.7);color:#fff;font-size:10px;font-weight:700;padding:3px 6px;border-radius:7px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.add-film{display:flex;gap:14px;margin-bottom:4px}
+.add-film .fields{flex:1;min-width:0}
+.poster-pick{width:104px;flex:none;aspect-ratio:2/3;border-radius:12px;border:2px dashed var(--border);display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;overflow:hidden;font-size:12px;font-weight:600;text-align:center;background:var(--surface)}
+.poster-pick img{width:100%;height:100%;object-fit:cover}
+.poster-pick.has{border-style:solid}
+.sheet-title{font-family:var(--serif);font-size:24px;font-weight:700;margin:22px 0 4px}
+
+/* ---------- Photos dans les notes ---------- */
+.ph-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ph-row:empty{display:none}
+.ph{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;background:var(--surface2);flex:none}
+.ph img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ph-rm{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.ph-rm svg{width:14px;height:14px}
+.ph.add{border:2px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;background:none}
+.ph.add svg{width:20px;height:20px}
+.ph-row.small .ph{width:70px;height:70px;border-radius:10px}
+.ph-hint{font-size:12px;color:var(--muted);margin-top:6px}
+#viewer{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px;animation:fade .2s;cursor:zoom-out}
+#viewer img{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+<div id="viewer" hidden></div>
+
+<script type="module">
+/* =====================================================================
+   CONFIGURATION — c'est la seule partie à remplir
+   ===================================================================== */
+const CONFIG = {
+  // 1) Config de ton projet Firebase
+  //    (Firebase > Paramètres du projet > Tes applications > Config)
+  firebase: {
+    apiKey: "AIzaSyCHXY3fPYN1ux-C45GA1ktK48gN6rQm3zE",
+    authDomain: "mypellicule.firebaseapp.com",
+    projectId: "mypellicule",
+    storageBucket: "mypellicule.firebasestorage.app",
+    messagingSenderId: "1074468347107",
+    appId: "1:1074468347107:web:5d6a98148946904185b9d6"
+  },
+  // 2) Ta clé API TMDB (themoviedb.org > Paramètres > API)
+  //    La "Clé API" courte ou le long "Jeton d'accès en lecture", les deux marchent.
+  tmdbKey: "d7b2792b2b3974e1dd3ce0f2f3e3f0ff"
+};
+/* ===================================================================== */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+         updatePassword, reauthenticateWithCredential, EmailAuthProvider, deleteUser }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, onSnapshot,
+         addDoc, serverTimestamp, arrayUnion, arrayRemove, limit, orderBy, limitToLast, writeBatch, deleteField }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ---------- Constantes ---------- */
+const TEL_DOMAIN = 'tel.pellicule.app';   // les numéros sont transformés en identifiant interne
+const PSEUDO_RE = /^[\p{L}\p{N}_.-]{2,24}$/u;
+const COLORS = ['#8b7bff','#e27bd0','#5ec8f2','#57d9a3','#ffb86b','#ff8fa3','#b8a6ff','#7dd3c0'];
+const STAR = 'M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z';
+const I = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const icon = {
+  home:  I('<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>'),
+  star:  I(`<path d="${STAR}"/>`),
+  chat:  I('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/>'),
+  user:  I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>'),
+  users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/>'),
+  search:I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  heart: I('<path d="M12 20.3s-7.5-4.6-9.2-9.4A4.8 4.8 0 0 1 12 7.2a4.8 4.8 0 0 1 9.2 3.7c-1.7 4.8-9.2 9.4-9.2 9.4z"/>'),
+  back:  I('<path d="M15 5l-7 7 7 7"/>'),
+  send:  I('<path d="M5 12h13M13 6l6 6-6 6"/>'),
+  close: I('<path d="M6 6l12 12M18 6 6 18"/>'),
+  chev:  I('<path d="m9 6 6 6-6 6"/>'),
+  plus:  I('<path d="M12 5v14M5 12h14"/>'),
+  camera:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  bookmark: I('<path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/>'),
+  film:  I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>')
+};
+const LOGO_MARK = `<span class="logo-mark"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>`;
+const STAR_SOLID = `<svg viewBox="0 0 24 24"><path d="${STAR}"/></svg>`;
+
+/* ---------- État ---------- */
+const S = {
+  user: null, uid: null, profile: null,
+  myRatings: new Map(),   // movieId -> ma note
+  myWatch: new Map(),     // movieId -> film dans ma liste à voir
+  watchFilter: 'all',
+  photos: new Map(),      // photos des notes (cache)
+  convs: [],
+  users: new Map(),       // cache des profils
+  films: new Map(),       // films affichés (pour ouvrir la fiche)
+  global: [], page: [],   // écouteurs Firestore
+  routeId: 0, lastQuery: '', pendingPseudo: null
+};
+const root = document.getElementById('app');
+let main = null;
+let fbApp, auth, db;
+
+/* ---------- Thème ---------- */
+const mqLight = matchMedia('(prefers-color-scheme: light)');
+function themePref(){ try { return localStorage.getItem('theme') || 'dark'; } catch { return 'dark'; } }
+function applyTheme(){
+  const p = themePref();
+  const t = p === 'auto' ? (mqLight.matches ? 'light' : 'dark') : p;
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0b0b10' : '#f6f5fb';
+}
+mqLight.addEventListener('change', applyTheme);
+applyTheme();
+
+/* ---------- Petits outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ts = t => t?.toMillis ? t.toMillis() : (typeof t === 'number' ? t : 0);
+const fmt = n => String(n).replace('.', ',');
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+function ago(t){
+  const ms = ts(t); if (!ms) return '';
+  const s = (Date.now() - ms) / 1000;
+  if (s < 60) return "à l'instant";
+  if (s < 3600) return `il y a ${Math.floor(s/60)} min`;
+  if (s < 86400) return `il y a ${Math.floor(s/3600)} h`;
+  if (s < 7*86400) return `il y a ${Math.floor(s/86400)} j`;
+  return new Date(ms).toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
+}
+function dayLabel(d){
+  const today = new Date(); const y = new Date(); y.setDate(today.getDate()-1);
+  if (d.toDateString() === today.toDateString()) return "Aujourd'hui";
+  if (d.toDateString() === y.toDateString()) return 'Hier';
+  return d.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+}
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function emptyBox(title, text, action = '', ic = icon.film){
+  return `<div class="empty"><div class="empty-ic">${ic}</div><b>${title}</b><p>${text}</p>${action}</div>`;
+}
+function avatar(u, size = ''){
+  if (u?.photo) return `<span class="av ${size}"><img src="${esc(u.photo)}" alt=""></span>`;
+  const letter = (u?.pseudo || '?').charAt(0).toUpperCase();
+  return `<span class="av ${size}" style="--c:${esc(u?.couleur || '#888')}">${esc(letter)}</span>`;
+}
+function starsInner(note){
+  let s = '';
+  for (let i = 0; i < 5; i++){
+    const f = Math.max(0, Math.min(1, note - i));
+    s += `<span class="st"><svg viewBox="0 0 24 24"><path d="${STAR}"/></svg><span class="st-fill" style="width:${f*100}%"><svg viewBox="0 0 24 24"><path d="${STAR}"/></svg></span></span>`;
+  }
+  return s;
+}
+/* Les notes sont sur 10 : 5 étoiles, chaque demi-étoile vaut 1 point */
+const starsHTML = (note, num = true) => `<span class="stars" aria-label="${fmt(note)} sur 10">${starsInner(note / 2)}</span>${num ? `<span class="n10">${fmt(note)}/10</span>` : ''}`;
+
+/* ---------- Identifiant : mail ou téléphone ---------- */
+function toLoginEmail(raw){
+  const v = raw.trim();
+  if (v.includes('@')) return v.toLowerCase();
+  let d = v.replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  else if (!v.startsWith('+') && d.length === 10 && d.startsWith('0')) d = '33' + d.slice(1); // 06... -> 336...
+  if (d.length < 8 || d.length > 15) throw { code: 'app/bad-id' };
+  return `${d}@${TEL_DOMAIN}`;
+}
+function loginLabel(email = ''){
+  if (email.endsWith('@' + TEL_DOMAIN)){
+    const d = email.split('@')[0];
+    if (d.startsWith('33') && d.length === 11) return '0' + d.slice(2).replace(/(\d)(?=(\d{2})+$)/g, '$1 ');
+    return '+' + d;
+  }
+  return email;
+}
+function authError(e){
+  const m = {
+    'app/bad-id': 'Mets une adresse mail ou un numéro de téléphone valide.',
+    'auth/invalid-credential': 'Identifiant ou mot de passe incorrect.',
+    'auth/wrong-password': 'Mot de passe incorrect.',
+    'auth/user-not-found': 'Aucun compte avec cet identifiant.',
+    'auth/invalid-login-credentials': 'Identifiant ou mot de passe incorrect.',
+    'auth/email-already-in-use': 'Un compte existe déjà avec cet identifiant.',
+    'auth/weak-password': 'Le mot de passe doit faire au moins 6 caractères.',
+    'auth/invalid-email': 'Adresse mail invalide.',
+    'auth/too-many-requests': "Trop d'essais, réessaie dans quelques minutes.",
+    'auth/network-request-failed': 'Pas de connexion internet.',
+    'auth/requires-recent-login': 'Reconnecte-toi puis réessaie.',
+    'auth/operation-not-allowed': "La connexion par mail n'est pas activée dans Firebase."
+  };
+  return m[e?.code] || 'Une erreur est survenue, réessaie.';
+}
+
+/* ---------- TMDB (films) ---------- */
+async function tmdb(path, params = {}){
+  if (!CONFIG.tmdbKey) throw new Error('no-key');
+  const url = new URL('https://api.themoviedb.org/3' + path);
+  url.searchParams.set('language', 'fr-FR');
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const opts = {};
+  if (CONFIG.tmdbKey.length > 60) opts.headers = { Authorization: 'Bearer ' + CONFIG.tmdbKey, accept: 'application/json' };
+  else url.searchParams.set('api_key', CONFIG.tmdbKey);
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error('tmdb ' + r.status);
+  return r.json();
+}
+const normFilm = m => ({ id: m.id, title: m.title || m.original_title || 'Sans titre', poster: m.poster_path || null,
+  backdrop: m.backdrop_path || null, year: (m.release_date || '').slice(0, 4), overview: m.overview || '' });
+/* Les films TMDB ont un id numérique, les films ajoutés à la main commencent par "c" */
+const isCustom = id => !/^\d+$/.test(String(id));
+const mid = id => isCustom(id) ? String(id) : Number(id);
+const imgURL = (p, size = 'w342') => /^(data:|https?:)/.test(p) ? p : `https://image.tmdb.org/t/p/${size}${p}`;
+const filmFrom = r => ({ id: r.movieId, title: r.title, poster: r.poster || null, backdrop: r.backdrop || null, year: r.year || '' });
+function posterHTML(m){
+  return `<span class="poster">${m.poster
+    ? `<img loading="lazy" src="${imgURL(m.poster)}" alt="${esc(m.title)}">`
+    : `<span class="noposter">${esc(m.title)}</span>`}</span>`;
+}
+/* Image large : la bannière du film si elle existe, sinon l'affiche floutée */
+function wideImg(m, cls = ''){
+  if (m.backdrop) return `<img class="${cls}" src="${imgURL(m.backdrop, 'w780')}" alt="">`;
+  if (m.poster) return `<img class="${cls} blur" src="${imgURL(m.poster, 'w342')}" alt="">`;
+  return '';
+}
+function myBadge(id){
+  const r = S.myRatings.get(String(id));
+  if (!r) return { html: '', hidden: true };
+  return { html: r.note ? `★ ${fmt(r.note)}/10` : (r.liked ? '♥' : '✓'), hidden: false };
+}
+function filmCard(m, { badge = true, below = '', top = '' } = {}){
+  S.films.set(String(m.id), m);
+  const b = myBadge(m.id);
+  return `<button class="pcard" data-film="${m.id}">
+    ${top}
+    <span style="position:relative;display:block">${posterHTML(m)}
+    ${badge ? `<span class="badge-note" data-mybadge="${m.id}" ${b.hidden ? 'hidden' : ''}>${b.html}</span>` : ''}
+    ${badge && isCustom(m.id) ? '<span class="badge-custom">Ajouté</span>' : ''}</span>
+    <span class="pcard-t">${esc(m.title)}</span>
+    ${below || (m.year ? `<span class="pcard-y">${esc(m.year)}</span>` : '')}
+  </button>`;
+}
+function refreshBadges(){
+  document.querySelectorAll('[data-mybadge]').forEach(el => {
+    const b = myBadge(el.dataset.mybadge); el.innerHTML = b.html; el.hidden = b.hidden;
+  });
+}
+
+/* ---------- Profils (cache) ---------- */
+async function getUsers(uids){
+  const miss = [...new Set(uids)].filter(u => u && !S.users.has(u));
+  await Promise.all(miss.map(async u => {
+    try { const s = await getDoc(doc(db, 'users', u)); S.users.set(u, s.exists() ? { uid: u, ...s.data() } : null); }
+    catch { S.users.set(u, null); }
+  }));
+  return S.users;
+}
+async function isPseudoFree(p){
+  const s = await getDocs(query(collection(db, 'users'), where('pseudoLower', '==', p.toLowerCase()), limit(2)));
+  return s.docs.every(d => d.id === S.uid);
+}
+
+/* ---------- Images (photo de profil, affiche) : recadrées et compressées ---------- */
+async function compressImage(file, W, H, maxLen){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const iw = img.naturalWidth, ih = img.naturalHeight, ratio = W / H;
+    let sw = iw, sh = iw / ratio; if (sh > ih){ sh = ih; sw = ih * ratio; }
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
+    let q = 0.85, data = c.toDataURL('image/jpeg', q);
+    while (data.length > maxLen && q > 0.3){ q -= 0.12; data = c.toDataURL('image/jpeg', q); }
+    return data;
+  } finally { URL.revokeObjectURL(url); }
+}
+const imageToAvatar = f => compressImage(f, 256, 256, 120000);
+/* Photo d'une note : garde le format, 1000 px max */
+async function imageToPhoto(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    let q = 0.8, data = c.toDataURL('image/jpeg', q);
+    while (data.length > 200000 && q > 0.3){ q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+    return data;
+  } finally { URL.revokeObjectURL(url); }
+}
+/* Photos d'une note (stockées à part pour garder le fil léger) */
+async function getPhotos(rid){
+  if (S.photos.has(rid)) return S.photos.get(rid);
+  let list = [];
+  try { const s = await getDoc(doc(db, 'photos', rid)); if (s.exists()) list = s.data().list || []; } catch {}
+  S.photos.set(rid, list);
+  return list;
+}
+function fillPhotos(rootEl){
+  rootEl.querySelectorAll('[data-photos]').forEach(async el => {
+    const list = await getPhotos(el.dataset.photos);
+    el.innerHTML = list.map(p => `<div class="ph"><img src="${p}" alt="" data-view></div>`).join('');
+  });
+}
+function openViewer(src){
+  const v = $('#viewer'); v.innerHTML = `<img src="${src}" alt="">`; v.hidden = false;
+}
+const imageToPoster = f => compressImage(f, 300, 450, 150000);
+
+/* =====================================================================
+   CONNEXION / INSCRIPTION
+   ===================================================================== */
+function renderSetup(){
+  root.innerHTML = `<div class="auth"><div class="auth-glow"></div><div class="auth-brand"><div class="logo">${LOGO_MARK}Pellicule</div></div>
+    <div class="auth-card"><b>Il manque la configuration</b>
+    <p class="muted small" style="margin-top:8px">Ouvre le fichier <b>index.html</b> et colle ta config Firebase et ta clé TMDB tout en haut du script, dans <b>CONFIG</b>.</p></div></div>`;
+}
+
+function renderAuth(){
+  let mode = 'login';
+  root.innerHTML = `
+  <div class="auth">
+    <div class="auth-bg" id="abg"></div><div class="auth-fade"></div><div class="auth-glow"></div>
+    <div class="auth-brand">
+      <div class="logo">${LOGO_MARK}Pellicule</div>
+      <p class="muted">Note tes films et vois ce que regardent tes amis.</p>
+    </div>
+    <div class="auth-card">
+      <div class="seg" id="atab">
+        <button type="button" data-m="login" class="on">Connexion</button>
+        <button type="button" data-m="signup">Créer un compte</button>
+      </div>
+      <form id="af" novalidate>
+        <label class="fld" id="fps" hidden><span>Pseudo</span>
+          <input class="input" id="aps" maxlength="24" autocomplete="nickname" autocapitalize="off" placeholder="ex : paolo_hrg"></label>
+        <label class="fld"><span>Adresse mail ou numéro de téléphone</span>
+          <input class="input" id="aid" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="fld"><span>Mot de passe</span>
+          <input class="input" id="apw" type="password" autocomplete="current-password">
+          <div class="hint" id="pwhint" hidden>6 caractères minimum.</div></label>
+        <p class="err" id="aerr"></p>
+        <button class="btn primary block" id="asub">Se connecter</button>
+      </form>
+    </div>
+  </div>`;
+  // Mur d'affiches en fond
+  tmdb('/movie/popular', { region: 'FR' }).then(d => {
+    const bg = $('#abg'); if (!bg) return;
+    const posters = d.results.filter(m => m.poster_path).map(m => m.poster_path);
+    const list = [...posters, ...posters].slice(0, 30);
+    bg.innerHTML = list.map(p => `<img src="${imgURL(p, 'w185')}" alt="">`).join('');
+    setTimeout(() => bg.classList.add('on'), 50);
+  }).catch(() => {});
+
+  const setMode = m => {
+    mode = m;
+    document.querySelectorAll('#atab button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+    $('#fps').hidden = m !== 'signup'; $('#pwhint').hidden = m !== 'signup';
+    $('#asub').textContent = m === 'signup' ? 'Créer mon compte' : 'Se connecter';
+    $('#apw').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+    $('#aerr').textContent = '';
+  };
+  $('#atab').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+  $('#af').onsubmit = async e => {
+    e.preventDefault();
+    const err = t => { $('#aerr').textContent = t; };
+    const btn = $('#asub'); err('');
+    const id = $('#aid').value, pw = $('#apw').value;
+    if (!id.trim() || !pw) return err('Remplis tous les champs.');
+    btn.disabled = true;
+    try {
+      const email = toLoginEmail(id);
+      if (mode === 'signup'){
+        const ps = $('#aps').value.trim();
+        if (!PSEUDO_RE.test(ps)) { btn.disabled = false; return err('Pseudo : 2 à 24 caractères (lettres, chiffres, . _ -), sans espace.'); }
+        if (pw.length < 6) { btn.disabled = false; return err('Le mot de passe doit faire au moins 6 caractères.'); }
+        if (!(await isPseudoFree(ps))) { btn.disabled = false; return err('Ce pseudo est déjà pris.'); }
+        S.pendingPseudo = ps;
+        await createUserWithEmailAndPassword(auth, email, pw);
+      } else {
+        await signInWithEmailAndPassword(auth, email, pw);
+      }
+    } catch (e2) {
+      S.pendingPseudo = null; btn.disabled = false; err(authError(e2));
+    }
+  };
+}
+
+async function ensureProfile(){
+  const ref = doc(db, 'users', S.uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists()){
+    const pseudo = S.pendingPseudo || ('cinephile' + Math.floor(1000 + Math.random() * 9000));
+    const data = { uid: S.uid, pseudo, pseudoLower: pseudo.toLowerCase(), bio: '',
+      couleur: COLORS[Math.floor(Math.random() * COLORS.length)], amis: [], createdAt: serverTimestamp() };
+    await setDoc(ref, data);
+    S.profile = data;
+  } else {
+    S.profile = { uid: S.uid, ...snap.data() };
+  }
+  S.pendingPseudo = null;
+  S.users.set(S.uid, S.profile);
+}
+
+/* =====================================================================
+   DÉMARRAGE APRÈS CONNEXION
+   ===================================================================== */
+function stopPage(){ S.page.forEach(u => u()); S.page = []; }
+function stopAll(){ stopPage(); S.global.forEach(u => u()); S.global = []; }
+
+async function onAuth(u){
+  stopAll(); closeModal();
+  S.users.clear(); S.myRatings = new Map(); S.myWatch = new Map(); S.convs = []; S.watchFilter = 'all';
+  if (!u){ S.user = null; S.uid = null; S.profile = null; document.body.classList.remove('in-chat'); renderAuth(); return; }
+  S.user = u; S.uid = u.uid;
+  root.innerHTML = '<div class="loader" style="margin-top:40vh"></div>';
+  try { await ensureProfile(); }
+  catch (e) { console.error(e); root.innerHTML = `<div class="auth"><div class="auth-card">${emptyBox('Connexion à la base impossible', 'Vérifie les règles Firestore et ta connexion.')}</div></div>`; return; }
+  startGlobal(); renderShell(); route();
+}
+
+function startGlobal(){
+  S.global.push(onSnapshot(doc(db, 'users', S.uid), s => {
+    if (s.exists()){ S.profile = { uid: S.uid, ...s.data() }; S.users.set(S.uid, S.profile); }
+  }));
+  S.global.push(onSnapshot(query(collection(db, 'ratings'), where('uid', '==', S.uid)), s => {
+    S.myRatings = new Map(s.docs.map(d => [String(d.data().movieId), d.data()]));
+    refreshBadges();
+  }));
+  S.global.push(onSnapshot(query(collection(db, 'watchlist'), where('owner', '==', S.uid)), s => {
+    S.myWatch = new Map(s.docs.map(d => [String(d.data().movieId), d.data()]));
+    const [p] = parseHash(); if (p === 'avoir') renderWatchGrid();
+  }, e => console.error(e)));
+  S.global.push(onSnapshot(query(collection(db, 'conversations'), where('members', 'array-contains', S.uid)), s => {
+    S.convs = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+    updateMsgBadge();
+    const [p, a] = parseHash(); if (p === 'messages' && !a) renderConvList();
+  }, e => console.error(e)));
+}
+
+const NAV = [['fil','Fil',icon.home],['noter','Noter',icon.star],['avoir','À voir',icon.bookmark],['messages','Messages',icon.chat],['compte','Compte',icon.user]];
+function renderShell(){
+  root.innerHTML = `
+  <header class="top"><div class="top-in">
+    <a href="#/fil" class="logo">${LOGO_MARK}Pellicule</a>
+    <a href="#/amis" class="icon-btn" aria-label="Amis">${icon.users}</a>
+  </div></header>
+  <main id="main"></main>
+  <nav class="bottom">${NAV.map(([r, l, ic]) =>
+    `<a href="#/${r}" data-nav="${r}">${ic}<span>${l}</span>${r === 'messages' ? '<span class="nbadge" id="mbadge" hidden></span>' : ''}</a>`).join('')}</nav>`;
+  main = $('#main');
+  updateMsgBadge();
+}
+function updateMsgBadge(){
+  const b = $('#mbadge'); if (!b) return;
+  const n = S.convs.filter(c => c.nonLu === S.uid && c.lastMessage).length;
+  b.textContent = n; b.hidden = !n;
+}
+
+/* ---------- Navigation ---------- */
+const parseHash = () => (location.hash.replace(/^#\/?/, '') || 'fil').split('/');
+function route(){
+  if (!S.user || !main) return;
+  stopPage(); closeModal();
+  const tok = ++S.routeId;
+  const [p, arg] = parseHash();
+  document.body.classList.toggle('in-chat', p === 'messages' && !!arg);
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === p || (p === 'u' && arg === 'me' && a.dataset.nav === 'compte')));
+  window.scrollTo(0, 0);
+  switch (p){
+    case 'fil': return renderFil(tok);
+    case 'noter': return renderNoter(tok);
+    case 'messages': return arg ? renderChat(arg, tok) : renderMessages();
+    case 'compte': return renderCompte();
+    case 'u': return renderProfile(arg === 'me' ? S.uid : arg, tok);
+    case 'amis': return renderAmis(tok);
+    case 'avoir': return renderAvoir();
+    default: location.hash = '#/fil';
+  }
+}
+window.addEventListener('hashchange', route);
+
+/* Clics communs (fiche film, ajout d'ami, retour, nouveau message) */
+document.addEventListener('click', e => {
+  const ph = e.target.closest('[data-view]');
+  if (ph){ e.preventDefault(); e.stopPropagation(); openViewer(ph.src); return; }
+  if (e.target.closest('#viewer')){ $('#viewer').hidden = true; return; }
+  const f = e.target.closest('[data-film]');
+  if (f){ const m = S.films.get(f.dataset.film); if (m){ e.preventDefault(); openFilm(m); } return; }
+  const fr = e.target.closest('[data-friend]');
+  if (fr){ e.preventDefault(); toggleFriend(fr.dataset.friend); return; }
+  if (e.target.closest('[data-back]')){ e.preventDefault(); history.length > 1 ? history.back() : (location.hash = '#/fil'); return; }
+  if (e.target.closest('[data-new]')){ e.preventDefault(); openNewMessage(); return; }
+  if (e.target.closest('[data-addfilm]')){ e.preventDefault(); openAddFilm(); }
+});
+
+/* =====================================================================
+   PAGE : FIL D'ACTUALITÉ
+   ===================================================================== */
+function heroCard(m){
+  S.films.set(String(m.id), m);
+  const r = S.myRatings.get(String(m.id));
+  return `<button class="hero" data-film="${m.id}">
+    ${wideImg(m, 'hero-bg')}
+    <span class="hero-shade"></span>
+    <span class="hero-info">
+      ${posterHTML(m)}
+      <span style="min-width:0">
+        <span class="hero-kicker">Au cinéma</span>
+        <span class="hero-title">${esc(m.title)}</span>
+        <span class="hero-sub">${esc(m.year)}${r?.note ? ` · ta note ${fmt(r.note)}/10` : ''}</span>
+      </span>
+    </span>
+  </button>`;
+}
+function renderFil(tok){
+  const skel = Array.from({ length: 3 }, () => '<div class="hero skel"></div>').join('');
+  main.innerHTML = `
+    <section class="sec">
+      <h2 class="h2">Films récents</h2>
+      <div class="hscroll" id="now">${skel}</div>
+    </section>
+    <section class="sec">
+      <h2 class="h2">Notes de tes amis</h2>
+      <div id="feed"><div class="loader"></div></div>
+    </section>`;
+  tmdb('/movie/now_playing', { region: 'FR' })
+    .then(d => { if (tok !== S.routeId) return; $('#now').innerHTML = d.results.slice(0, 15).map(m => heroCard(normFilm(m))).join(''); })
+    .catch(e => { if (tok !== S.routeId) return; $('#now').innerHTML = `<p class="muted small">${e.message === 'no-key' ? 'Ajoute ta clé TMDB dans la config pour voir les films.' : 'Impossible de charger les films récents.'}</p>`; });
+  loadFeed(tok);
+}
+
+async function loadFeed(tok){
+  const amis = S.profile?.amis || [];
+  if (!amis.length){
+    $('#feed').innerHTML = emptyBox("Pas encore d'amis", 'Ajoute des amis pour voir ici les films qu’ils notent.', '<a class="btn primary" href="#/amis">Trouver des amis</a>', icon.users);
+    return;
+  }
+  try {
+    const chunks = []; for (let i = 0; i < amis.length; i += 30) chunks.push(amis.slice(i, i + 30));
+    const snaps = await Promise.all(chunks.map(c => getDocs(query(collection(db, 'ratings'), where('uid', 'in', c), limit(400)))));
+    let items = snaps.flatMap(s => s.docs.map(d => d.data()));
+    items.sort((a, b) => ts(b.updatedAt) - ts(a.updatedAt));
+    items = items.slice(0, 60);
+    await getUsers(items.map(i => i.uid));
+    if (tok !== S.routeId) return;
+    items = items.filter(i => S.users.get(i.uid));
+    $('#feed').innerHTML = items.length
+      ? items.map(activityCard).join('')
+      : emptyBox('Rien pour le moment', "Tes amis n'ont encore noté aucun film.");
+    fillPhotos($('#feed'));
+  } catch (e) {
+    console.error(e); if (tok === S.routeId) $('#feed').innerHTML = emptyBox('Oups', 'Impossible de charger le fil.');
+  }
+}
+
+function activityCard(r){
+  const u = S.users.get(r.uid);
+  const m = filmFrom(r);
+  S.films.set(String(m.id), m);
+  const verb = r.note ? 'a noté' : (r.liked ? 'a aimé' : 'a vu');
+  return `<article class="act">
+    <div class="act-top">
+      <a class="act-user" href="#/u/${r.uid}">${avatar(u, 'sm')}<span class="one"><b>${esc(u.pseudo)}</b> <span class="verb">${verb}</span></span></a>
+      <span class="muted small" style="flex:none">${ago(r.updatedAt)}</span>
+    </div>
+    <div class="act-main">
+      <button class="act-poster" data-film="${m.id}">${posterHTML(m)}</button>
+      <div class="act-info">
+        <button class="act-title" data-film="${m.id}">${esc(m.title)} ${m.year ? `<span class="muted">${esc(m.year)}</span>` : ''}</button>
+        <div class="act-rate">${r.note ? starsHTML(r.note) : ''}${r.liked ? `<span class="liked">${icon.heart}</span>` : ''}</div>
+        ${r.review ? `<p class="review">${esc(r.review)}</p>` : ''}
+        ${r.photoCount ? `<div class="ph-row small" data-photos="${r.uid}_${r.movieId}"></div>` : ''}
+      </div>
+    </div>
+  </article>`;
+}
+
+/* =====================================================================
+   PAGE : NOTER UN FILM
+   ===================================================================== */
+function renderNoter(tok){
+  main.innerHTML = `
+    <h1 class="h1" style="margin-bottom:14px">Noter un film</h1>
+    <label class="search">${icon.search}<input id="q" type="search" placeholder="Rechercher un film…" autocomplete="off" enterkeyhint="search" value="${esc(S.lastQuery)}"></label>
+    <button class="add-link" data-addfilm>${icon.plus}Film introuvable ? Ajoute-le toi-même</button>
+    <h2 class="h2" id="ntitle"></h2>
+    <div class="grid" id="res"><div class="loader" style="grid-column:1/-1"></div></div>`;
+  const run = async q => {
+    S.lastQuery = q;
+    const t = $('#ntitle'); if (!t) return;
+    t.textContent = q ? 'Résultats' : 'Populaires en ce moment';
+    $('#res').innerHTML = '<div class="loader" style="grid-column:1/-1"></div>';
+    try {
+      const [d, customs] = await Promise.all([
+        q ? tmdb('/search/movie', { query: q, include_adult: 'false' }) : tmdb('/movie/popular', { region: 'FR' }),
+        q ? searchCustomFilms(q) : Promise.resolve([])
+      ]);
+      if (tok !== S.routeId || S.lastQuery !== q) return;
+      const list = [...customs, ...d.results.map(normFilm)];
+      $('#res').innerHTML = list.length ? list.map(m => filmCard(m)).join('')
+        : `<div style="grid-column:1/-1">${emptyBox('Aucun film trouvé', 'Essaie avec un autre titre, ou ajoute le film toi-même.', '<button class="btn primary" data-addfilm>Ajouter ce film</button>', icon.search)}</div>`;
+    } catch (e) {
+      if (tok !== S.routeId) return;
+      $('#res').innerHTML = `<div style="grid-column:1/-1">${emptyBox('Recherche impossible', e.message === 'no-key' ? 'Ajoute ta clé TMDB dans la config.' : 'Vérifie ta connexion.')}</div>`;
+    }
+  };
+  $('#q').addEventListener('input', debounce(e => run(e.target.value.trim()), 350));
+  run(S.lastQuery);
+}
+
+/* ---------- Fiche film (notation) ---------- */
+function openFilm(m){
+  const key = String(m.id);
+  const mine = S.myRatings.get(key);
+  if (!m.backdrop && mine?.backdrop) m.backdrop = mine.backdrop;
+  let note = mine?.note || 0, liked = !!mine?.liked;
+  const sheet = openModal(`
+    <div class="cover ${m.backdrop || m.poster ? '' : 'plain'}">${wideImg(m)}</div>
+    <div class="film-head">
+      ${posterHTML(m)}
+      <div style="min-width:0"><h3>${esc(m.title)}</h3>${m.year ? `<div class="muted">${esc(m.year)}</div>` : ''}${mine ? `<span class="chip">✓ Déjà noté</span>` : ''}</div>
+    </div>
+    <p class="synopsis" id="syn">${m.overview ? esc(m.overview) : '<span class="muted">Chargement du résumé…</span>'}</p>
+    <div class="wl-row">
+      <button class="btn small" id="wlme"></button>
+      <button class="btn small" id="wlfr">${icon.send}Proposer à un ami</button>
+    </div>
+    <div class="added-by" id="wlby" hidden></div>
+    <div class="rate-box">
+      <div class="stars lg" id="si" role="slider" aria-label="Note sur 10">${starsInner(note / 2)}</div>
+      <button class="like-btn ${liked ? 'on' : ''}" id="lk" aria-label="J'aime">${icon.heart}</button>
+    </div>
+    <div class="note-txt muted" id="nt"></div>
+    <textarea id="rv" rows="3" maxlength="2000" placeholder="Ta critique (facultatif)">${esc(mine?.review || '')}</textarea>
+    <div class="ph-row" id="phr"></div>
+    <input type="file" id="phf" accept="image/*" hidden>
+    <div class="ph-hint">Tu peux ajouter jusqu’à 2 photos.</div>
+    <div class="row-btns">
+      ${mine ? '<button class="btn ghost danger" id="del">Supprimer</button>' : ''}
+      <button class="btn primary" id="save">Enregistrer</button>
+    </div>
+    <div class="h4"><span>Notes des autres</span><span class="avg" id="avg" hidden></span></div>
+    <div id="others"><div class="loader"></div></div>`);
+
+  // Résumé
+  const syn = $('#syn', sheet);
+  syn.onclick = () => syn.classList.toggle('open');
+  const showSyn = () => {
+    if (m.overview){ syn.textContent = m.overview; syn.classList.remove('none'); }
+    else { syn.textContent = 'Pas de résumé disponible.'; syn.classList.add('none'); }
+  };
+  if (m.overview) showSyn(); else loadDetails(m).then(() => { if (syn.isConnected) showSyn(); });
+
+  // Liste à voir
+  const wlme = $('#wlme', sheet), wlby = $('#wlby', sheet);
+  const showWatch = () => {
+    const w = S.myWatch.get(key);
+    wlme.className = 'btn small ' + (w ? 'on-soft' : '');
+    wlme.innerHTML = w ? `${icon.bookmark}Dans ma liste` : `${icon.plus}À voir`;
+    if (w && w.addedBy !== S.uid){
+      const by = S.users.get(w.addedBy);
+      wlby.innerHTML = `${avatar(by, 'xs')}Ajouté à ta liste par <b>${esc(by?.pseudo || 'un ami')}</b>`;
+      wlby.hidden = false;
+      if (!by) getUsers([w.addedBy]).then(showWatch);
+    } else wlby.hidden = true;
+  };
+  showWatch();
+  wlme.onclick = async () => {
+    wlme.disabled = true;
+    try {
+      if (S.myWatch.has(key)){
+        const b = writeBatch(db); b.delete(doc(db, 'watchlist', `${S.uid}_${m.id}`)); await b.commit();
+        S.myWatch.delete(key); toast('Retiré de ta liste');
+      } else {
+        const item = watchItem(m, S.uid);
+        await setDoc(doc(db, 'watchlist', `${S.uid}_${m.id}`), item);
+        S.myWatch.set(key, item); toast('Ajouté à ta liste à voir');
+      }
+    } catch (x) { console.error(x); toast('Action impossible.'); }
+    wlme.disabled = false; showWatch();
+  };
+  $('#wlfr', sheet).onclick = () => openPropose(m);
+
+  // Photos de ma note
+  let photos = [], photosChanged = false;
+  const phr = $('#phr', sheet);
+  const showPhotos = () => {
+    phr.innerHTML = photos.map((p, i) => `<div class="ph"><img src="${p}" alt="" data-view>
+        <button class="ph-rm glass-btn" data-rm="${i}" aria-label="Retirer la photo">${icon.close}</button></div>`).join('')
+      + (photos.length < 2 ? `<label class="ph add" for="phf">${icon.camera}<span>Photo</span></label>` : '');
+  };
+  showPhotos();
+  if (mine?.photoCount) getPhotos(`${S.uid}_${m.id}`).then(l => { if (!photosChanged){ photos = [...l]; showPhotos(); } });
+  phr.addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]'); if (!b) return;
+    e.preventDefault(); photos.splice(Number(b.dataset.rm), 1); photosChanged = true; showPhotos();
+  });
+  $('#phf', sheet).onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (!f.type.startsWith('image/')) return toast('Choisis une image.');
+    try { photos.push(await imageToPhoto(f)); photos = photos.slice(0, 2); photosChanged = true; showPhotos(); }
+    catch { toast("Impossible d'utiliser cette image."); }
+  };
+
+  const si = $('#si', sheet), nt = $('#nt', sheet);
+  const showNote = () => {
+    si.innerHTML = starsInner(note / 2);
+    nt.innerHTML = note ? `<b>${fmt(note)}</b> / 10` : 'Touche les étoiles pour noter sur 10 (une demi-étoile = 1 point)';
+  };
+  showNote();
+  si.addEventListener('click', e => {
+    const st = e.target.closest('.st'); if (!st) return;
+    const i = [...si.children].indexOf(st);
+    const r = st.getBoundingClientRect();
+    const v = i * 2 + ((e.clientX - r.left) < r.width / 2 ? 1 : 2);   // note sur 10
+    note = v === note ? 0 : v;
+    showNote();
+  });
+  $('#lk', sheet).onclick = e => {
+    liked = !liked;
+    e.currentTarget.classList.toggle('on', liked);
+    e.currentTarget.classList.remove('pop'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('pop');
+  };
+  $('#save', sheet).onclick = async e => {
+    const btn = e.currentTarget;
+    const review = $('#rv', sheet).value.trim();
+    if (!note && !liked && !review && !photos.length) return toast('Mets une note, un like, une critique ou une photo.');
+    btn.disabled = true;
+    const data = { uid: S.uid, movieId: mid(m.id), title: m.title, poster: m.poster || null, backdrop: m.backdrop || null,
+      year: m.year || '', note, liked, review, photoCount: photos.length, updatedAt: serverTimestamp() };
+    if (!mine) data.createdAt = serverTimestamp();
+    try {
+      const rid = `${S.uid}_${m.id}`;
+      if (photosChanged){
+        if (photos.length) await setDoc(doc(db, 'photos', rid), { uid: S.uid, list: photos });
+        else if (mine?.photoCount){ const b = writeBatch(db); b.delete(doc(db, 'photos', rid)); await b.commit(); }
+        S.photos.set(rid, [...photos]);
+      }
+      await setDoc(doc(db, 'ratings', rid), data, { merge: true });
+      closeModal(); toast('Note enregistrée');
+    } catch (err) { console.error(err); btn.disabled = false; toast("Impossible d'enregistrer."); }
+  };
+  const del = $('#del', sheet);
+  if (del) del.onclick = async () => {
+    if (!confirm('Supprimer ta note pour ce film ?')) return;
+    try {
+      const b = writeBatch(db); b.delete(doc(db, 'ratings', `${S.uid}_${m.id}`));
+      if (mine.photoCount) b.delete(doc(db, 'photos', `${S.uid}_${m.id}`));
+      await b.commit(); S.photos.delete(`${S.uid}_${m.id}`);
+      closeModal(); toast('Note supprimée');
+    } catch { toast('Impossible de supprimer.'); }
+  };
+
+  // Notes des autres utilisateurs
+  getDocs(query(collection(db, 'ratings'), where('movieId', '==', mid(m.id)), limit(100))).then(async s => {
+    const all = s.docs.map(d => d.data());
+    const notes = all.filter(r => r.note).map(r => r.note);
+    const others = all.filter(r => r.uid !== S.uid).sort((a, b) => ts(b.updatedAt) - ts(a.updatedAt));
+    await getUsers(others.map(o => o.uid));
+    const box = $('#others', sheet); if (!box) return;
+    if (notes.length){
+      const avg = $('#avg', sheet);
+      avg.innerHTML = `${STAR_SOLID}${fmt((notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(1))}/10 · ${notes.length} note${notes.length > 1 ? 's' : ''}`;
+      avg.hidden = false;
+    }
+    const shown = others.filter(o => S.users.get(o.uid));
+    box.innerHTML = shown.length ? shown.map(o => {
+      const u = S.users.get(o.uid);
+      return `<div class="other">
+        <a href="#/u/${o.uid}">${avatar(u, 'sm')}</a>
+        <div style="min-width:0;flex:1">
+          <div class="who"><a href="#/u/${o.uid}"><b>${esc(u.pseudo)}</b></a>${o.note ? starsHTML(o.note) : ''}${o.liked ? `<span class="liked">${icon.heart}</span>` : ''}</div>
+          ${o.review ? `<p class="review" style="-webkit-line-clamp:unset">${esc(o.review)}</p>` : ''}
+          ${o.photoCount ? `<div class="ph-row small" data-photos="${o.uid}_${o.movieId}"></div>` : ''}
+        </div></div>`;
+    }).join('') : '<p class="muted small" style="padding:8px 0">Personne d’autre n’a encore noté ce film.</p>';
+    fillPhotos(box);
+  }).catch(() => { const b = $('#others', sheet); if (b) b.innerHTML = ''; });
+}
+
+/* ---------- Détails d'un film (résumé) ---------- */
+async function loadDetails(m){
+  try {
+    if (isCustom(m.id)){
+      const s = await getDoc(doc(db, 'films', String(m.id)));
+      if (s.exists()){ const f = s.data(); m.overview = f.overview || ''; m.poster = m.poster || f.poster || null; }
+    } else {
+      const d = await tmdb(`/movie/${m.id}`);
+      m.overview = d.overview || '';
+      m.backdrop = m.backdrop || d.backdrop_path || null;
+      if (!m.overview){ const en = await tmdb(`/movie/${m.id}`, { language: 'en-US' }); m.overview = en.overview || ''; }
+    }
+  } catch (e) { console.error(e); }
+  if (!m.overview) m.overview = '';
+  return m;
+}
+
+/* ---------- Films ajoutés à la main ---------- */
+async function searchCustomFilms(q){
+  const ql = q.toLowerCase();
+  try {
+    const s = await getDocs(query(collection(db, 'films'), where('titleLower', '>=', ql), where('titleLower', '<=', ql + ''), limit(20)));
+    return s.docs.map(d => { const f = d.data(); return { id: d.id, title: f.title, poster: f.poster || null, backdrop: null, year: f.year || '', overview: f.overview || '' }; });
+  } catch (e) { console.error(e); return []; }
+}
+function openAddFilm(){
+  let poster = null;
+  const sheet = openModal(`
+    <h3 class="sheet-title">Ajouter un film</h3>
+    <p class="muted small" style="margin-bottom:16px">Pour un film qui n’apparaît pas dans la recherche. Tout le monde pourra ensuite le trouver et le noter.</p>
+    <div class="add-film">
+      <label class="poster-pick" id="pk">${icon.camera}<span>Affiche<br>(facultatif)</span><input type="file" id="pkf" accept="image/*" hidden></label>
+      <div class="fields">
+        <label class="fld"><span>Titre *</span><input class="input" id="ft" maxlength="150"></label>
+        <label class="fld"><span>Année</span><input class="input" id="fy" inputmode="numeric" maxlength="4" placeholder="ex : 2024"></label>
+      </div>
+    </div>
+    <label class="fld"><span>Résumé (facultatif)</span><textarea id="fo" rows="4" maxlength="1500" placeholder="De quoi parle le film ?"></textarea></label>
+    <p class="err" id="ferr"></p>
+    <button class="btn primary block" id="fsave">Ajouter le film</button>`);
+  const t = $('#ft', sheet); if (S.lastQuery) t.value = S.lastQuery;
+  $('#pkf', sheet).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      poster = await imageToPoster(f);
+      const pk = $('#pk', sheet); pk.classList.add('has');
+      pk.querySelectorAll('svg,span').forEach(x => x.remove());
+      pk.insertAdjacentHTML('afterbegin', `<img src="${poster}" alt="">`);
+    } catch { toast("Impossible d'utiliser cette image."); }
+  };
+  $('#fsave', sheet).onclick = async e => {
+    const btn = e.currentTarget, err = $('#ferr', sheet);
+    const title = t.value.trim(), year = $('#fy', sheet).value.trim(), overview = $('#fo', sheet).value.trim();
+    err.textContent = '';
+    if (!title) return err.textContent = 'Mets au moins le titre du film.';
+    if (year && !/^\d{4}$/.test(year)) return err.textContent = "L'année doit faire 4 chiffres.";
+    btn.disabled = true;
+    try {
+      // Évite les doublons (même titre + même année)
+      const ex = await getDocs(query(collection(db, 'films'), where('titleLower', '==', title.toLowerCase()), limit(10)));
+      const same = ex.docs.find(d => (d.data().year || '') === year);
+      if (same){
+        const f = same.data();
+        toast('Ce film existe déjà');
+        return openFilm({ id: same.id, title: f.title, poster: f.poster || null, backdrop: null, year: f.year || '', overview: f.overview || '' });
+      }
+      const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const data = { title, titleLower: title.toLowerCase(), year, overview, poster, addedBy: S.uid, createdAt: serverTimestamp() };
+      await setDoc(doc(db, 'films', id), data);
+      toast('Film ajouté');
+      openFilm({ id, title, poster, backdrop: null, year, overview });
+    } catch (x) { console.error(x); err.textContent = "Impossible d'ajouter le film."; btn.disabled = false; }
+  };
+}
+
+/* ---------- Liste à voir ---------- */
+function watchItem(m, owner){
+  return { owner, movieId: mid(m.id), title: m.title, poster: m.poster || null, backdrop: m.backdrop || null,
+    year: m.year || '', addedBy: S.uid, createdAt: serverTimestamp() };
+}
+async function openPropose(m){
+  const sheet = openModal(`
+    <h3 class="sheet-title">Proposer à un ami</h3>
+    <p class="muted small" style="margin-bottom:12px">« ${esc(m.title)} » sera ajouté à sa liste à voir, avec ton pseudo.</p>
+    <div id="pl"><div class="loader"></div></div>`);
+  const amis = S.profile?.amis || [];
+  await getUsers(amis);
+  const box = $('#pl', sheet); if (!box) return;
+  const list = amis.map(id => S.users.get(id)).filter(Boolean).sort((a, b) => a.pseudoLower.localeCompare(b.pseudoLower));
+  if (!list.length){
+    box.innerHTML = emptyBox("Pas encore d'amis", 'Ajoute des amis pour pouvoir leur proposer des films.', '<a class="btn primary" href="#/amis">Trouver des amis</a>', icon.users);
+    return;
+  }
+  // Déjà dans leur liste ?
+  const already = new Set();
+  await Promise.all(list.map(async u => {
+    try { const s = await getDoc(doc(db, 'watchlist', `${u.uid}_${m.id}`)); if (s.exists()) already.add(u.uid); } catch {}
+  }));
+  if (!$('#pl', sheet)) return;
+  box.innerHTML = list.map(u => {
+    const canAdd = (u.amis || []).includes(S.uid);
+    const btn = already.has(u.uid) ? '<span class="muted small">Déjà dans sa liste</span>'
+      : canAdd ? `<button class="btn small primary" data-prop="${u.uid}">Proposer</button>`
+      : '<span class="muted small" style="text-align:right">Doit t’ajouter<br>en ami</span>';
+    return `<div class="urow"><div class="mid">${avatar(u)}<b class="one">${esc(u.pseudo)}</b></div>${btn}</div>`;
+  }).join('') + '<p class="muted small" style="margin-top:12px">Tu peux proposer un film seulement aux amis qui t’ont aussi ajouté.</p>';
+  box.onclick = async e => {
+    const b = e.target.closest('[data-prop]'); if (!b) return;
+    b.disabled = true;
+    try {
+      await setDoc(doc(db, 'watchlist', `${b.dataset.prop}_${m.id}`), watchItem(m, b.dataset.prop));
+      b.outerHTML = '<span class="small" style="color:var(--accent);font-weight:600">✓ Proposé</span>';
+    } catch (x) { console.error(x); b.disabled = false; toast('Impossible de proposer ce film.'); }
+  };
+}
+
+/* =====================================================================
+   PAGE : À VOIR
+   ===================================================================== */
+function renderAvoir(){
+  main.innerHTML = `
+    <div class="page-head"><h1 class="h1">À voir</h1><span class="count" id="wcount"></span></div>
+    <div class="chips" id="wf"></div>
+    <div id="wl"><div class="loader"></div></div>`;
+  $('#wf').onclick = e => {
+    const b = e.target.closest('[data-wf]'); if (!b) return;
+    S.watchFilter = b.dataset.wf; renderWatchGrid();
+  };
+  renderWatchGrid();
+}
+async function renderWatchGrid(){
+  if (!$('#wl')) return;
+  const items = [...S.myWatch.values()].sort((a, b) => ts(b.createdAt) - ts(a.createdAt));
+  await getUsers(items.map(i => i.addedBy));
+  if (!$('#wl')) return;
+  // Filtres : Tous, Moi, puis chaque personne qui m'a ajouté un film
+  const counts = new Map();
+  items.forEach(i => counts.set(i.addedBy, (counts.get(i.addedBy) || 0) + 1));
+  if (S.watchFilter !== 'all' && !counts.has(S.watchFilter)) S.watchFilter = 'all';
+  const people = [...counts.keys()].filter(u => u !== S.uid).sort((a, b) => (S.users.get(a)?.pseudoLower || '').localeCompare(S.users.get(b)?.pseudoLower || ''));
+  const chip = (id, label, n, av = '') => `<button class="chip-btn ${av ? 'has-av' : ''} ${S.watchFilter === id ? 'on' : ''}" data-wf="${id}">${av}${label} <span class="n">${n}</span></button>`;
+  $('#wf').innerHTML = items.length ? [
+    chip('all', 'Tous', items.length),
+    counts.has(S.uid) ? chip(S.uid, 'Moi', counts.get(S.uid)) : '',
+    ...people.map(u => chip(u, esc(S.users.get(u)?.pseudo || 'Ancien compte'), counts.get(u), avatar(S.users.get(u), 'xs')))
+  ].join('') : '';
+  $('#wcount').textContent = items.length ? `${items.length} film${items.length > 1 ? 's' : ''}` : '';
+  const shown = S.watchFilter === 'all' ? items : items.filter(i => i.addedBy === S.watchFilter);
+  $('#wl').innerHTML = shown.length ? `<div class="grid">${shown.map(i => {
+      const by = S.users.get(i.addedBy), me = i.addedBy === S.uid;
+      return filmCard(filmFrom(i), { badge: false,
+        top: `<span class="who-tag">${avatar(me ? S.profile : by, 'xs')}<span class="n">${me ? 'Moi' : esc(by?.pseudo || 'Ancien compte')}</span></span>` });
+    }).join('')}</div>`
+    : emptyBox('Ta liste est vide', 'Ouvre la fiche d’un film et touche « À voir ». Tes amis peuvent aussi t’en proposer.', '<a class="btn primary" href="#/noter">Chercher un film</a>', icon.bookmark);
+}
+
+/* ---------- Fenêtre (modal) ---------- */
+function openModal(html){
+  closeModal();
+  const mr = $('#modal-root');
+  mr.innerHTML = `<div class="backdrop"><div class="sheet" role="dialog" aria-modal="true">
+    <div class="grip"></div><button class="icon-btn sheet-x glass-btn" aria-label="Fermer">${icon.close}</button>${html}</div></div>`;
+  document.body.style.overflow = 'hidden';
+  const bd = mr.firstElementChild;
+  bd.addEventListener('click', e => { if (e.target === bd || e.target.closest('.sheet-x')) closeModal(); });
+  return bd.querySelector('.sheet');
+}
+function closeModal(){
+  const mr = $('#modal-root'); if (mr) mr.innerHTML = '';
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('#viewer').hidden) $('#viewer').hidden = true; else closeModal(); } });
+
+/* =====================================================================
+   PAGE : MESSAGES
+   ===================================================================== */
+function renderMessages(){
+  main.innerHTML = `
+    <div class="page-head"><h1 class="h1">Messages</h1><button class="btn small primary" data-new>${icon.plus}Nouveau</button></div>
+    <div id="convs"><div class="loader"></div></div>`;
+  renderConvList();
+}
+async function renderConvList(){
+  if (!$('#convs')) return;
+  const list = S.convs.filter(c => c.lastMessage).sort((a, b) => ts(b.updatedAt) - ts(a.updatedAt));
+  if (!list.length){
+    $('#convs').innerHTML = emptyBox('Aucune conversation', 'Écris à un de tes amis pour commencer.', '<button class="btn primary" data-new>Nouveau message</button>', icon.chat);
+    return;
+  }
+  const other = c => c.members.find(x => x !== S.uid) || S.uid;
+  await getUsers(list.map(other));
+  const el = $('#convs'); if (!el) return;
+  el.innerHTML = list.map(c => {
+    const o = other(c), u = S.users.get(o), unread = c.nonLu === S.uid;
+    return `<a class="conv ${unread ? 'unread' : ''}" href="#/messages/${o}">
+      ${avatar(u, 'lg')}
+      <div class="mid"><b class="one">${esc(u?.pseudo || 'Compte supprimé')}</b>
+        <span class="last">${c.lastFrom === S.uid ? 'Toi : ' : ''}${esc(c.lastMessage)}</span></div>
+      <span class="time">${ago(c.updatedAt)}</span>${unread ? '<span class="dot"></span>' : ''}
+    </a>`;
+  }).join('');
+}
+async function openNewMessage(){
+  const sheet = openModal(`<h3 class="h1" style="font-size:24px;margin:22px 0 12px">Nouveau message</h3><div id="nm"><div class="loader"></div></div>`);
+  const amis = S.profile?.amis || [];
+  if (!amis.length){
+    $('#nm', sheet).innerHTML = emptyBox("Pas encore d'amis", 'Ajoute des amis pour pouvoir leur écrire.', '<a class="btn primary" href="#/amis">Trouver des amis</a>', icon.users);
+    return;
+  }
+  await getUsers(amis);
+  const box = $('#nm', sheet); if (!box) return;
+  box.innerHTML = amis.map(id => S.users.get(id)).filter(Boolean)
+    .sort((a, b) => a.pseudoLower.localeCompare(b.pseudoLower))
+    .map(u => `<div class="urow"><a class="mid" href="#/messages/${u.uid}">${avatar(u)}<b class="one">${esc(u.pseudo)}</b></a><span class="muted">${icon.chev}</span></div>`).join('');
+}
+
+async function renderChat(other, tok){
+  if (other === S.uid) { location.hash = '#/messages'; return; }
+  const cid = [S.uid, other].sort().join('_');
+  main.innerHTML = `
+    <div class="chat">
+      <div class="chat-head">
+        <a href="#/messages" class="icon-btn" aria-label="Retour">${icon.back}</a>
+        <a href="#/u/${other}" class="chat-user" id="cu"></a>
+      </div>
+      <div class="chat-msgs" id="msgs"><div class="loader"></div></div>
+      <form class="composer" id="cf">
+        <input id="ct" placeholder="Message…" autocomplete="off" maxlength="2000" enterkeyhint="send">
+        <button class="send" disabled aria-label="Envoyer">${icon.send}</button>
+      </form>
+    </div>`;
+  const u = (await getUsers([other])).get(other);
+  if (tok !== S.routeId) return;
+  if (!u){ $('#msgs').innerHTML = '<div class="chat-empty">Ce compte n’existe plus.</div>'; $('#cf').hidden = true; return; }
+  $('#cu').innerHTML = `${avatar(u)}<b class="one">${esc(u.pseudo)}</b>`;
+
+  const convRef = doc(db, 'conversations', cid);
+  const members = [S.uid, other].sort();
+  try { await setDoc(convRef, { members }, { merge: true }); }
+  catch (e) { console.error(e); $('#msgs').innerHTML = '<div class="chat-empty">Impossible d’ouvrir la conversation.</div>'; return; }
+  if (tok !== S.routeId) return;
+
+  S.page.push(onSnapshot(convRef, s => {
+    if (s.data()?.nonLu === S.uid) updateDoc(convRef, { nonLu: null }).catch(() => {});
+  }));
+  S.page.push(onSnapshot(query(collection(db, 'conversations', cid, 'messages'), orderBy('createdAt'), limitToLast(300)),
+    s => renderBubbles(s.docs.map(d => d.data({ serverTimestamps: 'estimate' }))),
+    e => console.error(e)));
+
+  const form = $('#cf'), inp = $('#ct'), btn = form.querySelector('button');
+  inp.oninput = () => { btn.disabled = !inp.value.trim(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const text = inp.value.trim(); if (!text) return;
+    inp.value = ''; btn.disabled = true; inp.focus();
+    try {
+      await addDoc(collection(db, 'conversations', cid, 'messages'), { from: S.uid, text, createdAt: serverTimestamp() });
+      await setDoc(convRef, { members, lastMessage: text.slice(0, 120), lastFrom: S.uid, updatedAt: serverTimestamp(), nonLu: other }, { merge: true });
+    } catch (err) { console.error(err); toast('Message non envoyé'); inp.value = text; btn.disabled = false; }
+  };
+}
+function renderBubbles(msgs){
+  const el = $('#msgs'); if (!el) return;
+  if (!msgs.length){ el.innerHTML = '<div class="chat-empty">Aucun message pour l’instant.<br>Dis bonjour !</div>'; return; }
+  let html = '', lastDay = '', lastFrom = null, lastT = 0;
+  for (const m of msgs){
+    const t = ts(m.createdAt) || Date.now(), d = new Date(t), me = m.from === S.uid;
+    if (d.toDateString() !== lastDay){ html += `<div class="day">${dayLabel(d)}</div>`; lastDay = d.toDateString(); lastFrom = null; }
+    const gap = m.from !== lastFrom || t - lastT > 10 * 60e3;
+    if (gap) html += `<div class="tstamp ${me ? 'me' : ''}">${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>`;
+    html += `<div class="bub ${me ? 'me' : ''}">${esc(m.text)}</div>`;
+    lastFrom = m.from; lastT = t;
+  }
+  const nearBottom = !el.dataset.init || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+  el.innerHTML = html;
+  if (nearBottom) el.scrollTop = el.scrollHeight;
+  el.dataset.init = '1';
+}
+
+/* =====================================================================
+   PAGE : PROFIL (public)
+   ===================================================================== */
+async function renderProfile(uid, tok){
+  main.innerHTML = '<div class="loader"></div>';
+  let u;
+  try { const s = await getDoc(doc(db, 'users', uid)); u = s.exists() ? { uid, ...s.data() } : null; } catch { u = null; }
+  if (tok !== S.routeId) return;
+  if (!u){ main.innerHTML = `<div class="page-head"><div class="left"><button class="icon-btn" data-back>${icon.back}</button></div></div>` + emptyBox('Profil introuvable', 'Ce compte n’existe pas ou a été supprimé.', '', icon.user); return; }
+  S.users.set(uid, u);
+  const isMe = uid === S.uid;
+  const isFriend = (S.profile.amis || []).includes(uid);
+  let ratings = [];
+  try {
+    const s = await getDocs(query(collection(db, 'ratings'), where('uid', '==', uid)));
+    ratings = s.docs.map(d => d.data()).sort((a, b) => ts(b.updatedAt) - ts(a.updatedAt));
+  } catch {}
+  if (tok !== S.routeId) return;
+  const likes = ratings.filter(r => r.liked).length;
+  // Bannière : dernier film aimé (ou noté) de la personne
+  const fav = ratings.find(r => r.liked && (r.backdrop || r.poster)) || ratings.find(r => r.backdrop || r.poster);
+  main.innerHTML = `
+    <div class="pcover ${fav ? '' : 'plain'}">
+      ${fav ? wideImg({ backdrop: fav.backdrop, poster: fav.poster }) : ''}
+      ${isMe ? '' : `<button class="icon-btn glass-btn back" data-back aria-label="Retour">${icon.back}</button>`}
+    </div>
+    <div class="prof">
+      ${avatar(u, 'xl')}
+      <h1 class="h1">${esc(u.pseudo)}</h1>
+      ${u.bio ? `<p class="bio">${esc(u.bio)}</p>` : ''}
+      <div class="stats">
+        <div><b>${ratings.length}</b><span>films</span></div>
+        <div><b>${likes}</b><span>coups de cœur</span></div>
+        <div><b>${(u.amis || []).length}</b><span>amis</span></div>
+      </div>
+      <div class="prof-btns">
+        ${isMe ? '<a class="btn" href="#/compte">Modifier mon profil</a>'
+          : `<button class="btn ${isFriend ? '' : 'primary'}" data-friend="${uid}">${isFriend ? 'Ami ✓' : `${icon.plus}Ajouter en ami`}</button>
+             ${isFriend ? `<a class="btn primary" href="#/messages/${uid}">${icon.chat}Message</a>` : ''}`}
+      </div>
+    </div>
+    <h2 class="h2">Films notés</h2>
+    ${ratings.length
+      ? `<div class="grid">${ratings.map(r => filmCard(filmFrom(r),
+          { badge: false, below: `<span>${r.note ? starsHTML(r.note, false) : ''}${r.liked ? ` <span class="liked">${icon.heart}</span>` : ''}</span>` })).join('')}</div>`
+      : emptyBox('Aucun film noté', isMe ? 'Va dans « Noter » pour noter ton premier film.' : 'Ce profil n’a encore rien noté.', isMe ? '<a class="btn primary" href="#/noter">Noter un film</a>' : '')}`;
+}
+
+/* ---------- Amis ---------- */
+async function toggleFriend(uid){
+  const isF = (S.profile.amis || []).includes(uid);
+  if (isF && !confirm('Retirer cet ami ?')) return;
+  try {
+    await updateDoc(doc(db, 'users', S.uid), { amis: isF ? arrayRemove(uid) : arrayUnion(uid) });
+    const amis = new Set(S.profile.amis || []); isF ? amis.delete(uid) : amis.add(uid);
+    S.profile.amis = [...amis];
+    toast(isF ? 'Ami retiré' : 'Ami ajouté');
+    const [p] = parseHash();
+    if (p === 'u' || p === 'amis') route();
+  } catch { toast('Action impossible.'); }
+}
+function userRow(u){
+  const isF = (S.profile.amis || []).includes(u.uid), me = u.uid === S.uid;
+  return `<div class="urow">
+    <a class="mid" href="#/u/${u.uid}">${avatar(u, 'lg')}<div><b class="one">${esc(u.pseudo)}</b>${u.bio ? `<span class="muted small one">${esc(u.bio)}</span>` : ''}</div></a>
+    ${me ? '<span class="muted small">Toi</span>' : `<button class="btn small ${isF ? '' : 'primary'}" data-friend="${u.uid}">${isF ? 'Ami ✓' : 'Ajouter'}</button>`}
+  </div>`;
+}
+async function renderAmis(tok){
+  main.innerHTML = `
+    <div class="page-head"><div class="left"><button class="icon-btn" data-back aria-label="Retour">${icon.back}</button><h1 class="h1">Amis</h1></div></div>
+    <label class="search">${icon.search}<input id="uq" type="search" placeholder="Rechercher un pseudo…" autocomplete="off" autocapitalize="off"></label>
+    <div id="ures"></div>
+    <h2 class="h2">Tes amis</h2>
+    <div id="mylist"><div class="loader"></div></div>`;
+  const search = async q => {
+    const box = $('#ures'); if (!box) return;
+    if (!q){ box.innerHTML = ''; return; }
+    const ql = q.toLowerCase();
+    try {
+      const s = await getDocs(query(collection(db, 'users'), where('pseudoLower', '>=', ql), where('pseudoLower', '<=', ql + ''), limit(20)));
+      if (($('#uq')?.value.trim().toLowerCase()) !== ql) return;
+      const list = s.docs.map(d => ({ uid: d.id, ...d.data() }));
+      list.forEach(u => S.users.set(u.uid, u));
+      box.innerHTML = `<div style="margin-top:8px">${list.length ? list.map(userRow).join('') : '<p class="muted small" style="padding:14px 0">Aucun compte avec ce pseudo.</p>'}</div>`;
+    } catch { box.innerHTML = '<p class="muted small" style="padding:14px 0">Recherche impossible.</p>'; }
+  };
+  $('#uq').addEventListener('input', debounce(e => search(e.target.value.trim()), 300));
+  const amis = S.profile.amis || [];
+  await getUsers(amis);
+  if (tok !== S.routeId) return;
+  const list = amis.map(id => S.users.get(id)).filter(Boolean).sort((a, b) => a.pseudoLower.localeCompare(b.pseudoLower));
+  $('#mylist').innerHTML = list.length ? list.map(userRow).join('')
+    : emptyBox("Pas encore d'amis", 'Cherche le pseudo de tes amis au-dessus pour les ajouter.', '', icon.users);
+}
+
+/* =====================================================================
+   PAGE : COMPTE / PARAMÈTRES
+   ===================================================================== */
+function renderCompte(){
+  const p = S.profile, pref = themePref();
+  main.innerHTML = `
+    <h1 class="h1" style="margin-bottom:16px">Compte</h1>
+    <a class="card me-card" href="#/u/me">${avatar(p, 'lg')}
+      <div class="mid"><b class="one">${esc(p.pseudo)}</b><span class="muted small">Voir mon profil</span></div>
+      <span class="muted">${icon.chev}</span></a>
+
+    <section class="card">
+      <h3>Profil</h3>
+      <div class="pp-edit">
+        <span id="ppv">${avatar(p)}</span>
+        <div class="pp-btns">
+          <label class="btn small primary">${icon.camera}${p.photo ? 'Changer la photo' : 'Ajouter une photo'}
+            <input type="file" id="ppf" accept="image/*" hidden></label>
+          ${p.photo ? '<button class="btn small" id="pprm">Retirer</button>' : ''}
+        </div>
+      </div>
+      <label class="fld"><span>Pseudo</span><input class="input" id="ps" maxlength="24" autocapitalize="off" value="${esc(p.pseudo)}"></label>
+      <label class="fld"><span>Bio</span><textarea id="bio" rows="2" maxlength="160" placeholder="Quelques mots sur toi (facultatif)">${esc(p.bio || '')}</textarea></label>
+      <p class="err" id="perr"></p>
+      <button class="btn primary" id="savep">Enregistrer</button>
+    </section>
+
+    <section class="card">
+      <h3>Apparence</h3>
+      <div class="seg" id="theme">
+        <button data-t="dark" class="${pref === 'dark' ? 'on' : ''}">Sombre</button>
+        <button data-t="light" class="${pref === 'light' ? 'on' : ''}">Clair</button>
+        <button data-t="auto" class="${pref === 'auto' ? 'on' : ''}">Auto</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Connexion</h3>
+      <div class="kv"><span class="muted">Identifiant</span><b>${esc(loginLabel(S.user.email))}</b></div>
+      <details>
+        <summary>Changer le mot de passe ${icon.chev}</summary>
+        <div class="inner">
+          <label class="fld"><span>Mot de passe actuel</span><input class="input" type="password" id="op" autocomplete="current-password"></label>
+          <label class="fld"><span>Nouveau mot de passe</span><input class="input" type="password" id="np" autocomplete="new-password" placeholder="6 caractères minimum"></label>
+          <p class="err" id="pwerr"></p>
+          <button class="btn primary" id="cp">Valider</button>
+        </div>
+      </details>
+    </section>
+
+    <button class="btn block" id="logout" style="margin-bottom:14px">Se déconnecter</button>
+
+    <section class="card">
+      <details class="danger-zone">
+        <summary>Supprimer mon compte ${icon.chev}</summary>
+        <div class="inner">
+          <p class="muted small" style="margin-bottom:12px">Ton profil, tes notes, tes photos et ta liste à voir seront supprimés. C’est définitif.</p>
+          <label class="fld"><span>Ton mot de passe</span><input class="input" type="password" id="dp" autocomplete="current-password"></label>
+          <p class="err" id="derr"></p>
+          <button class="btn danger" id="delacc">Supprimer définitivement</button>
+        </div>
+      </details>
+    </section>
+
+    <p class="tmdb muted">Données des films fournies par TMDB.<br>Ce site utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.</p>`;
+
+  // Photo de profil
+  $('#ppf').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    if (!file.type.startsWith('image/')) return toast('Choisis une image.');
+    try {
+      toast('Envoi de la photo…');
+      const data = await imageToAvatar(file);
+      await updateDoc(doc(db, 'users', S.uid), { photo: data });
+      S.profile.photo = data; S.users.set(S.uid, S.profile);
+      toast('Photo mise à jour'); renderCompte();
+    } catch (x) { console.error(x); toast("Impossible d'utiliser cette image."); }
+  };
+  const rm = $('#pprm');
+  if (rm) rm.onclick = async () => {
+    try {
+      await updateDoc(doc(db, 'users', S.uid), { photo: deleteField() });
+      delete S.profile.photo; S.users.set(S.uid, S.profile);
+      toast('Photo retirée'); renderCompte();
+    } catch { toast('Action impossible.'); }
+  };
+
+  $('#savep').onclick = async e => {
+    const btn = e.currentTarget;
+    const ps = $('#ps').value.trim(), bio = $('#bio').value.trim(), err = $('#perr');
+    err.textContent = '';
+    if (!PSEUDO_RE.test(ps)) return err.textContent = 'Pseudo : 2 à 24 caractères (lettres, chiffres, . _ -), sans espace.';
+    btn.disabled = true;
+    try {
+      if (ps.toLowerCase() !== p.pseudoLower && !(await isPseudoFree(ps))) { err.textContent = 'Ce pseudo est déjà pris.'; return; }
+      await updateDoc(doc(db, 'users', S.uid), { pseudo: ps, pseudoLower: ps.toLowerCase(), bio });
+      toast('Profil enregistré');
+    } catch { err.textContent = "Impossible d'enregistrer."; }
+    finally { btn.disabled = false; }
+  };
+  $('#theme').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    try { localStorage.setItem('theme', b.dataset.t); } catch {}
+    applyTheme();
+    document.querySelectorAll('#theme button').forEach(x => x.classList.toggle('on', x === b));
+  };
+  $('#cp').onclick = async e => {
+    const btn = e.currentTarget;
+    const op = $('#op').value, np = $('#np').value, err = $('#pwerr'); err.textContent = '';
+    if (np.length < 6) return err.textContent = 'Le nouveau mot de passe doit faire au moins 6 caractères.';
+    btn.disabled = true;
+    try {
+      await reauthenticateWithCredential(S.user, EmailAuthProvider.credential(S.user.email, op));
+      await updatePassword(S.user, np);
+      $('#op').value = $('#np').value = ''; toast('Mot de passe changé');
+    } catch (x) { err.textContent = authError(x); }
+    finally { btn.disabled = false; }
+  };
+  $('#logout').onclick = () => signOut(auth);
+  $('#delacc').onclick = async e => {
+    const btn = e.currentTarget;
+    const pw = $('#dp').value, err = $('#derr'); err.textContent = '';
+    if (!pw) return err.textContent = 'Entre ton mot de passe.';
+    if (!confirm('Supprimer ton compte pour de bon ?')) return;
+    btn.disabled = true;
+    try {
+      await reauthenticateWithCredential(S.user, EmailAuthProvider.credential(S.user.email, pw));
+      const user = S.user;
+      stopAll();
+      const rs = await getDocs(query(collection(db, 'ratings'), where('uid', '==', user.uid)));
+      const ws = await getDocs(query(collection(db, 'watchlist'), where('owner', '==', user.uid)));
+      const ps = await getDocs(query(collection(db, 'photos'), where('uid', '==', user.uid)));
+      const docs = [...rs.docs.map(d => d.ref), ...ws.docs.map(d => d.ref), ...ps.docs.map(d => d.ref), doc(db, 'users', user.uid)];
+      for (let i = 0; i < docs.length; i += 400){
+        const b = writeBatch(db); docs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit();
+      }
+      await deleteUser(user);
+      toast('Compte supprimé');
+    } catch (x) { err.textContent = authError(x); btn.disabled = false; }
+  };
+}
+
+/* =====================================================================
+   LANCEMENT
+   ===================================================================== */
+if (!CONFIG.firebase.apiKey || !CONFIG.firebase.projectId){
+  renderSetup();
+} else {
+  fbApp = initializeApp(CONFIG.firebase);
+  auth = getAuth(fbApp);
+  db = getFirestore(fbApp);
+  onAuthStateChanged(auth, onAuth);
+}
+</script>
+</body>
+</html>
