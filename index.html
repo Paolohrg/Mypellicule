@@ -300,6 +300,20 @@ details .inner{padding-top:14px}
 .poster-pick.has{border-style:solid}
 .sheet-title{font-family:var(--serif);font-size:24px;font-weight:700;margin:22px 0 4px}
 
+/* ---------- Groupes ---------- */
+.av.gav{background:var(--grad);color:#fff}
+.av.gav svg{width:55%;height:55%}
+.sys{align-self:center;text-align:center;font-size:12px;color:var(--muted);margin:10px 20px 4px;max-width:85%}
+.tstamp.sender{display:flex;align-items:center;gap:6px}
+.tstamp.sender b{color:var(--text);font-weight:600}
+.chat-user .muted{font-weight:400;font-size:12px}
+.urow.pick{cursor:pointer}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;flex:none;color:transparent;transition:.15s}
+.check svg{width:16px;height:16px;stroke-width:2.6}
+.pick input:checked+.check{background:var(--grad);border-color:transparent;color:#fff}
+.grp-name{display:flex;gap:8px;margin-top:14px}
+.grp-name .input{flex:1;min-width:0;text-align:center;font-weight:600}
+
 /* ---------- Photos dans les notes ---------- */
 .ph-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .ph-row:empty{display:none}
@@ -369,6 +383,7 @@ const icon = {
   close: I('<path d="M6 6l12 12M18 6 6 18"/>'),
   chev:  I('<path d="m9 6 6 6-6 6"/>'),
   plus:  I('<path d="M12 5v14M5 12h14"/>'),
+  check: I('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   camera:I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
   bookmark: I('<path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/>'),
   film:  I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>')
@@ -751,7 +766,7 @@ function renderShell(){
 }
 function updateMsgBadge(){
   const b = $('#mbadge'); if (!b) return;
-  const n = S.convs.filter(c => c.nonLu === S.uid && c.lastMessage).length;
+  const n = S.convs.filter(c => isUnread(c) && c.lastMessage).length;
   b.textContent = n; b.hidden = !n;
 }
 
@@ -762,13 +777,14 @@ function route(){
   stopPage(); closeModal();
   const tok = ++S.routeId;
   const [p, arg] = parseHash();
-  document.body.classList.toggle('in-chat', p === 'messages' && !!arg);
-  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === p || (p === 'u' && arg === 'me' && a.dataset.nav === 'compte')));
+  document.body.classList.toggle('in-chat', (p === 'messages' && !!arg) || p === 'groupe');
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === p || (p === 'groupe' && a.dataset.nav === 'messages') || (p === 'u' && arg === 'me' && a.dataset.nav === 'compte')));
   window.scrollTo(0, 0);
   switch (p){
     case 'fil': return renderFil(tok);
     case 'noter': return renderNoter(tok);
     case 'messages': return arg ? renderChat(arg, tok) : renderMessages();
+    case 'groupe': return renderGroup(arg, tok);
     case 'compte': return renderCompte();
     case 'u': return renderProfile(arg === 'me' ? S.uid : arg, tok);
     case 'amis': return renderAmis(tok);
@@ -1259,18 +1275,31 @@ function renderMessages(){
     <div id="convs"><div class="loader"></div></div>`;
   renderConvList();
 }
+/* Non lu : tableau des membres qui n'ont pas encore lu (ancien format : un seul uid) */
+const isUnread = c => Array.isArray(c.nonLu) ? c.nonLu.includes(S.uid) : c.nonLu === S.uid;
+const groupAvatar = (size = '') => `<span class="av gav ${size}">${icon.users}</span>`;
 async function renderConvList(){
   if (!$('#convs')) return;
   const list = S.convs.filter(c => c.lastMessage).sort((a, b) => ts(b.updatedAt) - ts(a.updatedAt));
   if (!list.length){
-    $('#convs').innerHTML = emptyBox('Aucune conversation', 'Écris à un de tes amis pour commencer.', '<button class="btn primary" data-new>Nouveau message</button>', icon.chat);
+    $('#convs').innerHTML = emptyBox('Aucune conversation', 'Écris à un de tes amis ou crée un groupe pour commencer.', '<button class="btn primary" data-new>Nouveau message</button>', icon.chat);
     return;
   }
   const other = c => c.members.find(x => x !== S.uid) || S.uid;
-  await getUsers(list.map(other));
+  await getUsers(list.flatMap(c => c.isGroup ? [c.lastFrom] : [other(c)]));
   const el = $('#convs'); if (!el) return;
   el.innerHTML = list.map(c => {
-    const o = other(c), u = S.users.get(o), unread = c.nonLu === S.uid;
+    const unread = isUnread(c);
+    if (c.isGroup){
+      const who = c.lastSys ? '' : (c.lastFrom === S.uid ? 'Toi : ' : `${esc(S.users.get(c.lastFrom)?.pseudo || '?')} : `);
+      return `<a class="conv ${unread ? 'unread' : ''}" href="#/groupe/${c.id}">
+        ${groupAvatar('lg')}
+        <div class="mid"><b class="one">${esc(c.name || 'Groupe')}</b>
+          <span class="last">${who}${esc(c.lastMessage)}</span></div>
+        <span class="time">${ago(c.updatedAt)}</span>${unread ? '<span class="dot"></span>' : ''}
+      </a>`;
+    }
+    const o = other(c), u = S.users.get(o);
     return `<a class="conv ${unread ? 'unread' : ''}" href="#/messages/${o}">
       ${avatar(u, 'lg')}
       <div class="mid"><b class="one">${esc(u?.pseudo || 'Compte supprimé')}</b>
@@ -1279,18 +1308,169 @@ async function renderConvList(){
     </a>`;
   }).join('');
 }
-async function openNewMessage(){
-  const sheet = openModal(`<h3 class="h1" style="font-size:24px;margin:22px 0 12px">Nouveau message</h3><div id="nm"><div class="loader"></div></div>`);
+async function myFriends(){
   const amis = S.profile?.amis || [];
-  if (!amis.length){
-    $('#nm', sheet).innerHTML = emptyBox("Pas encore d'amis", 'Ajoute des amis pour pouvoir leur écrire.', '<a class="btn primary" href="#/amis">Trouver des amis</a>', icon.users);
+  await getUsers(amis);
+  return amis.map(id => S.users.get(id)).filter(Boolean).sort((a, b) => a.pseudoLower.localeCompare(b.pseudoLower));
+}
+async function openNewMessage(){
+  const sheet = openModal(`<h3 class="sheet-title" style="margin-bottom:12px">Nouveau message</h3>
+    <button class="add-link" id="newgrp" style="margin:0 0 8px">${icon.users}Créer un groupe</button>
+    <div id="nm"><div class="loader"></div></div>`);
+  $('#newgrp', sheet).onclick = openCreateGroup;
+  const list = await myFriends();
+  const box = $('#nm', sheet); if (!box) return;
+  if (!list.length){
+    box.innerHTML = emptyBox("Pas encore d'amis", 'Ajoute des amis pour pouvoir leur écrire.', '<a class="btn primary" href="#/amis">Trouver des amis</a>', icon.users);
     return;
   }
-  await getUsers(amis);
-  const box = $('#nm', sheet); if (!box) return;
-  box.innerHTML = amis.map(id => S.users.get(id)).filter(Boolean)
-    .sort((a, b) => a.pseudoLower.localeCompare(b.pseudoLower))
-    .map(u => `<div class="urow"><a class="mid" href="#/messages/${u.uid}">${avatar(u)}<b class="one">${esc(u.pseudo)}</b></a><span class="muted">${icon.chev}</span></div>`).join('');
+  box.innerHTML = list.map(u => `<div class="urow"><a class="mid" href="#/messages/${u.uid}">${avatar(u)}<b class="one">${esc(u.pseudo)}</b></a><span class="muted">${icon.chev}</span></div>`).join('');
+}
+
+/* ---------- Choisir des amis (cases à cocher) ---------- */
+function pickList(users){
+  return users.map(u => `<label class="urow pick"><span class="mid">${avatar(u)}<b class="one">${esc(u.pseudo)}</b></span>
+    <input type="checkbox" value="${u.uid}" hidden><span class="check">${icon.check}</span></label>`).join('');
+}
+const picked = el => [...el.querySelectorAll('input[type=checkbox]:checked')].map(i => i.value);
+
+/* ---------- Groupes ---------- */
+async function openCreateGroup(){
+  const sheet = openModal(`
+    <h3 class="sheet-title">Créer un groupe</h3>
+    <p class="muted small" style="margin-bottom:14px">Donne un nom au groupe et choisis au moins 2 amis.</p>
+    <label class="fld"><span>Nom du groupe</span><input class="input" id="gname" maxlength="40" placeholder="ex : Ciné du vendredi"></label>
+    <div class="h4" style="margin-top:14px"><span>Membres</span><span class="count" id="gcount"></span></div>
+    <div id="gpick"><div class="loader"></div></div>
+    <p class="err" id="gerr"></p>
+    <button class="btn primary block" id="gcreate" disabled>Créer le groupe</button>`);
+  const list = await myFriends();
+  const box = $('#gpick', sheet); if (!box) return;
+  if (list.length < 2){
+    box.innerHTML = emptyBox('Pas assez d’amis', 'Il faut au moins 2 amis pour créer un groupe.', '<a class="btn primary" href="#/amis">Trouver des amis</a>', icon.users);
+    return;
+  }
+  box.innerHTML = pickList(list);
+  const btn = $('#gcreate', sheet);
+  box.onchange = () => { const n = picked(box).length; $('#gcount', sheet).textContent = n ? `${n} choisi${n > 1 ? 's' : ''}` : ''; btn.disabled = n < 2; };
+  btn.onclick = async () => {
+    const name = $('#gname', sheet).value.trim(), others = picked(box), err = $('#gerr', sheet);
+    if (!name) return err.textContent = 'Donne un nom au groupe.';
+    if (others.length < 2) return err.textContent = 'Choisis au moins 2 amis.';
+    btn.disabled = true;
+    try {
+      const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const text = `${S.profile.pseudo} a créé le groupe`;
+      await setDoc(doc(db, 'conversations', id), { isGroup: true, name, members: [S.uid, ...others], createdBy: S.uid,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(), lastMessage: text, lastFrom: S.uid, lastSys: true, nonLu: others });
+      await addDoc(collection(db, 'conversations', id, 'messages'), { from: S.uid, type: 'sys', text: `${text} « ${name} »`, createdAt: serverTimestamp() });
+      closeModal(); location.hash = '#/groupe/' + id;
+    } catch (x) { console.error(x); err.textContent = 'Impossible de créer le groupe.'; btn.disabled = false; }
+  };
+}
+/* Message automatique dans un groupe (création, ajout, départ…) */
+async function sysMessage(cid, text, members, extra = {}){
+  await addDoc(collection(db, 'conversations', cid, 'messages'), { from: S.uid, type: 'sys', text, createdAt: serverTimestamp() });
+  await updateDoc(doc(db, 'conversations', cid), { lastMessage: text, lastFrom: S.uid, lastSys: true, updatedAt: serverTimestamp(),
+    nonLu: members.filter(x => x !== S.uid), ...extra });
+}
+
+async function renderGroup(cid, tok){
+  main.innerHTML = `
+    <div class="chat">
+      <div class="chat-head">
+        <a href="#/messages" class="icon-btn" aria-label="Retour">${icon.back}</a>
+        <button class="chat-user" id="cu" style="text-align:left">${groupAvatar()}<span style="min-width:0"><b class="one" id="gn">Groupe</b><span class="muted small one" id="gm"></span></span></button>
+      </div>
+      <div class="chat-msgs" id="msgs"><div class="loader"></div></div>
+      <form class="composer" id="cf">
+        <input id="ct" placeholder="Message au groupe…" autocomplete="off" maxlength="2000" enterkeyhint="send">
+        <button class="send" disabled aria-label="Envoyer">${icon.send}</button>
+      </form>
+    </div>`;
+  const convRef = doc(db, 'conversations', cid);
+  let conv = null, lastMsgs = [];
+  S.page.push(onSnapshot(convRef, async s => {
+    if (!s.exists()) return;
+    conv = { id: cid, ...s.data() };
+    await getUsers(conv.members);
+    if (tok !== S.routeId) return;
+    $('#gn').textContent = conv.name || 'Groupe';
+    $('#gm').textContent = conv.members.map(id => id === S.uid ? 'Toi' : S.users.get(id)?.pseudo).filter(Boolean).join(', ');
+    if (isUnread(conv)) updateDoc(convRef, { nonLu: arrayRemove(S.uid) }).catch(() => {});
+    renderBubbles(lastMsgs, true);
+  }, e => {
+    console.error(e);
+    if (tok !== S.routeId) return;
+    $('#msgs').innerHTML = '<div class="chat-empty">Tu ne fais pas (ou plus) partie de ce groupe.</div>'; $('#cf').hidden = true;
+  }));
+  S.page.push(onSnapshot(query(collection(db, 'conversations', cid, 'messages'), orderBy('createdAt'), limitToLast(300)),
+    async s => {
+      lastMsgs = s.docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+      await getUsers(lastMsgs.map(m => m.from));
+      if (tok === S.routeId) renderBubbles(lastMsgs, true);
+    }, e => console.error(e)));
+
+  $('#cu').onclick = () => { if (conv) openGroupInfo(conv); };
+  const form = $('#cf'), inp = $('#ct'), btn = form.querySelector('button');
+  inp.oninput = () => { btn.disabled = !inp.value.trim(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const text = inp.value.trim(); if (!text || !conv) return;
+    inp.value = ''; btn.disabled = true; inp.focus();
+    try {
+      await addDoc(collection(db, 'conversations', cid, 'messages'), { from: S.uid, text, createdAt: serverTimestamp() });
+      await updateDoc(convRef, { lastMessage: text.slice(0, 120), lastFrom: S.uid, lastSys: false, updatedAt: serverTimestamp(),
+        nonLu: conv.members.filter(x => x !== S.uid) });
+    } catch (err) { console.error(err); toast('Message non envoyé'); inp.value = text; btn.disabled = false; }
+  };
+}
+
+async function openGroupInfo(conv){
+  await getUsers(conv.members);
+  const members = conv.members.map(id => S.users.get(id)).filter(Boolean);
+  const sheet = openModal(`
+    <div style="text-align:center;margin-top:18px">${groupAvatar('xl')}</div>
+    <div class="grp-name">
+      <input class="input" id="gnm" maxlength="40" value="${esc(conv.name || '')}" aria-label="Nom du groupe">
+      <button class="btn small" id="gren">Renommer</button>
+    </div>
+    <div class="h4"><span>Membres</span><span class="count">${members.length}</span></div>
+    <div>${members.map(u => `<div class="urow"><a class="mid" href="#/u/${u.uid}">${avatar(u)}<b class="one">${u.uid === S.uid ? 'Toi' : esc(u.pseudo)}</b></a>
+      ${conv.createdBy === u.uid ? '<span class="muted small">Créateur</span>' : ''}</div>`).join('')}</div>
+    <button class="btn block" id="gadd" style="margin-top:14px">${icon.plus}Ajouter des membres</button>
+    <button class="btn ghost danger block" id="gleave" style="margin-top:8px">Quitter le groupe</button>`);
+  $('#gren', sheet).onclick = async () => {
+    const name = $('#gnm', sheet).value.trim();
+    if (!name || name === conv.name) return;
+    try { await sysMessage(conv.id, `${S.profile.pseudo} a renommé le groupe « ${name} »`, conv.members, { name }); toast('Groupe renommé'); closeModal(); }
+    catch { toast('Impossible de renommer.'); }
+  };
+  $('#gadd', sheet).onclick = async () => {
+    const candidates = (await myFriends()).filter(u => !conv.members.includes(u.uid));
+    const s2 = openModal(`<h3 class="sheet-title">Ajouter des membres</h3>
+      <p class="muted small" style="margin-bottom:12px">Choisis parmi tes amis.</p>
+      <div id="apick">${candidates.length ? pickList(candidates) : '<p class="muted small" style="padding:10px 0">Tous tes amis sont déjà dans le groupe.</p>'}</div>
+      <button class="btn primary block" id="aok" style="margin-top:14px" ${candidates.length ? '' : 'hidden'}>Ajouter</button>`);
+    $('#aok', s2).onclick = async e => {
+      const ids = picked($('#apick', s2)); if (!ids.length) return toast('Choisis au moins un ami.');
+      e.currentTarget.disabled = true;
+      try {
+        const names = ids.map(id => S.users.get(id)?.pseudo).join(', ');
+        await updateDoc(doc(db, 'conversations', conv.id), { members: arrayUnion(...ids) });
+        await sysMessage(conv.id, `${S.profile.pseudo} a ajouté ${names}`, [...conv.members, ...ids]);
+        closeModal(); toast('Membres ajoutés');
+      } catch (x) { console.error(x); toast("Impossible d'ajouter ces membres."); }
+    };
+  };
+  $('#gleave', sheet).onclick = async () => {
+    if (!confirm('Quitter ce groupe ?')) return;
+    try {
+      await sysMessage(conv.id, `${S.profile.pseudo} a quitté le groupe`, conv.members);
+      await updateDoc(doc(db, 'conversations', conv.id), { members: arrayRemove(S.uid), nonLu: arrayRemove(S.uid) });
+      closeModal(); location.hash = '#/messages'; toast('Tu as quitté le groupe');
+    } catch (x) { console.error(x); toast('Impossible de quitter le groupe.'); }
+  };
 }
 
 async function renderChat(other, tok){
@@ -1320,7 +1500,8 @@ async function renderChat(other, tok){
   if (tok !== S.routeId) return;
 
   S.page.push(onSnapshot(convRef, s => {
-    if (s.data()?.nonLu === S.uid) updateDoc(convRef, { nonLu: null }).catch(() => {});
+    const d = s.data();
+    if (d && isUnread(d)) updateDoc(convRef, { nonLu: Array.isArray(d.nonLu) ? arrayRemove(S.uid) : null }).catch(() => {});
   }));
   S.page.push(onSnapshot(query(collection(db, 'conversations', cid, 'messages'), orderBy('createdAt'), limitToLast(300)),
     s => renderBubbles(s.docs.map(d => d.data({ serverTimestamps: 'estimate' }))),
@@ -1334,19 +1515,26 @@ async function renderChat(other, tok){
     inp.value = ''; btn.disabled = true; inp.focus();
     try {
       await addDoc(collection(db, 'conversations', cid, 'messages'), { from: S.uid, text, createdAt: serverTimestamp() });
-      await setDoc(convRef, { members, lastMessage: text.slice(0, 120), lastFrom: S.uid, updatedAt: serverTimestamp(), nonLu: other }, { merge: true });
+      await setDoc(convRef, { members, lastMessage: text.slice(0, 120), lastFrom: S.uid, updatedAt: serverTimestamp(), nonLu: [other] }, { merge: true });
     } catch (err) { console.error(err); toast('Message non envoyé'); inp.value = text; btn.disabled = false; }
   };
 }
-function renderBubbles(msgs){
+function renderBubbles(msgs, group = false){
   const el = $('#msgs'); if (!el) return;
   if (!msgs.length){ el.innerHTML = '<div class="chat-empty">Aucun message pour l’instant.<br>Dis bonjour !</div>'; return; }
   let html = '', lastDay = '', lastFrom = null, lastT = 0;
   for (const m of msgs){
     const t = ts(m.createdAt) || Date.now(), d = new Date(t), me = m.from === S.uid;
     if (d.toDateString() !== lastDay){ html += `<div class="day">${dayLabel(d)}</div>`; lastDay = d.toDateString(); lastFrom = null; }
+    if (m.type === 'sys'){ html += `<div class="sys">${esc(m.text)}</div>`; lastFrom = null; continue; }
     const gap = m.from !== lastFrom || t - lastT > 10 * 60e3;
-    if (gap) html += `<div class="tstamp ${me ? 'me' : ''}">${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div>`;
+    const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    if (gap){
+      const u = S.users.get(m.from);
+      html += group && !me
+        ? `<div class="tstamp sender">${avatar(u, 'xs')}<b>${esc(u?.pseudo || 'Ancien membre')}</b> · ${time}</div>`
+        : `<div class="tstamp ${me ? 'me' : ''}">${time}</div>`;
+    }
     html += `<div class="bub ${me ? 'me' : ''}">${esc(m.text)}</div>`;
     lastFrom = m.from; lastT = t;
   }
