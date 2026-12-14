@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pellicule</title>
+<title>Mypellicule</title>
 <meta name="theme-color" content="#0b0b10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -609,7 +609,7 @@ const imageToPoster = f => compressImage(f, 300, 450, 150000);
    CONNEXION / INSCRIPTION
    ===================================================================== */
 function renderSetup(){
-  root.innerHTML = `<div class="auth"><div class="auth-glow"></div><div class="auth-brand"><div class="logo">${LOGO_MARK}Pellicule</div></div>
+  root.innerHTML = `<div class="auth"><div class="auth-glow"></div><div class="auth-brand"><div class="logo">${LOGO_MARK}Mypellicule</div></div>
     <div class="auth-card"><b>Il manque la configuration</b>
     <p class="muted small" style="margin-top:8px">Ouvre le fichier <b>index.html</b> et colle ta config Firebase et ta clé TMDB tout en haut du script, dans <b>CONFIG</b>.</p></div></div>`;
 }
@@ -620,7 +620,7 @@ function renderAuth(){
   <div class="auth">
     <div class="auth-bg" id="abg"></div><div class="auth-fade"></div><div class="auth-glow"></div>
     <div class="auth-brand">
-      <div class="logo">${LOGO_MARK}Pellicule</div>
+      <div class="logo">${LOGO_MARK}Mypellicule</div>
       <p class="muted">Note tes films et vois ce que regardent tes amis.</p>
     </div>
     <div class="auth-card">
@@ -740,7 +740,7 @@ const NAV = [['fil','Fil',icon.home],['noter','Noter',icon.star],['avoir','À vo
 function renderShell(){
   root.innerHTML = `
   <header class="top"><div class="top-in">
-    <a href="#/fil" class="logo">${LOGO_MARK}Pellicule</a>
+    <a href="#/fil" class="logo">${LOGO_MARK}Mypellicule</a>
     <a href="#/amis" class="icon-btn" aria-label="Amis">${icon.users}</a>
   </div></header>
   <main id="main"></main>
